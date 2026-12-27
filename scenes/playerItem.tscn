@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://wpoypd5qcl73" path="res://fonts/png/🌐.png" id="8_w01b7"]
 [ext_resource type="StyleBox" uid="uid://chg2sibas03pe" path="res://styles/selected_name_style.tres" id="10_w01b7"]
 [ext_resource type="StyleBox" uid="uid://cs6li453wf2k1" path="res://styles/name_label_unselected.tres" id="11_r5ubx"]
+[ext_resource type="Script" uid="uid://c1no7e1etd7gr" path="res://Scripts/editNumber.gd" id="12_editn"]
 
 [node name="playerItem" type="HBoxContainer" unique_id=245079504]
 custom_minimum_size = Vector2(100, 30)
@@ -59,6 +60,7 @@ middle_mouse_paste_enabled = false
 drag_and_drop_selection_enabled = false
 select_all_on_focus = true
 virtual_keyboard_type = 2
+script = ExtResource("12_editn")
 
 [node name="pWrate" type="Label" parent="." unique_id=625432144]
 visible = false

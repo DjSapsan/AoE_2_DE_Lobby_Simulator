@@ -7,8 +7,6 @@ extends Node
 @onready var lobbyLabelCheck: Label = %RealLobbyLabel
 @onready var find_button: Button = %FindButton
 
-@onready var lobby_real: VBoxContainer = %LobbyReal
-
 @onready var realElements = get_tree().get_nodes_in_group("REAL_ELEMENTS")
 @onready var checkElements = get_tree().get_nodes_in_group("CHECK_ELEMENTS")
 
@@ -208,7 +206,11 @@ func applyCheckModeConstraints() -> void:
 		setCheckDisabled(checkByKey[VICTORY_CONDITION_KEY], false)
 		var victory := checkByKey[VICTORY_KEY] as OptionButton
 		if victory.has_method("_on_item_selected"):
-			victory._on_item_selected(victory.selected)
+			var conditions := checkByKey[VICTORY_CONDITION_KEY] as OptionButton
+			var condition := conditions.selected
+			victory._on_item_selected(victory.selected)	# refills the conditions
+			if condition in range(conditions.item_count):
+				conditions.select(condition)
 
 # Mirrors the game UI on the LOBBY side: the opened lobby's own game mode decides
 # which lobby-side display fields are greyed out (Scenario fixes them).
@@ -247,7 +249,7 @@ func refreshCheckCodeLabel() -> void:
 				continue
 			if selected == 0 and check_element.get_item_text(0) == "-":
 				continue
-			if check_element.get_item_text(selected) != real_element.text:
+			if shortName(check_element.get_item_text(selected)) != shortName(real_element.text):
 				real_element.modulate = 0xff0000ff
 		elif check_element is Button:
 			if check_element.state == 2:
@@ -450,7 +452,8 @@ func resetSettings():
 		if element is LineEdit:
 			element.text = ""
 		elif element is OptionButton:
-			element.select(0)
+			if element.item_count > 0:
+				element.select(0)
 		elif element is Button:
 			element.setState(2)
 
@@ -513,6 +516,8 @@ func onCodeInserted(new_text: String) -> void:
 
 		if element is OptionButton:
 			var decoded_index := int(decodeFromString(encoded_value))
+			if decoded_index >= element.item_count:
+				continue
 			element.select(decoded_index)
 			if key == VICTORY_KEY:
 				element._on_item_selected(decoded_index)

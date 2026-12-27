@@ -12,10 +12,10 @@ func _on_desired_teams_item_selected(index):
 	balancer.num_teams = index + 2
 	balancer.startBalancing()
 
-func _on_balance_type_item_selected(index):
+func _on_balance_type_item_selected(_index):
 	balancer.startBalancing()
 
-func _on_estimate_elo_setts_toggled(isEstimateElo: bool) -> void:
+func _on_estimate_elo_setts_toggled(_isEstimateElo: bool) -> void:
 	lobby_players_list.refreshAllElo()
 	balancer.startBalancing()
 

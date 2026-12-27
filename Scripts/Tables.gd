@@ -588,7 +588,7 @@ const LobbyOptions_Score_Conditions: Array[String] = [
 
 const LobbyOptions_TypeRanked: Array[String] = [
 	"-",
-	"Unkraned",
+	"Unranked",
 	"1v1 DM",
 	"TG DM"
 ]

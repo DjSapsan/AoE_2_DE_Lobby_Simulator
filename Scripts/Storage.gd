@@ -33,7 +33,9 @@ func LOBBIES_add(source: Array):
 			GONE.erase(id)
 			LOBBIES[id] = lobby
 			lobby.steam_id = STEAM_IDS.get(id, "")
-			lobby.title = "🌟 " + s.description if lobby.isModded else s.description
+			lobby.isModded = false	# the options set it again
+			lobby.dataModName = "AoE2 DE"
+			lobby.title = s.description
 			lobby.totalPlayers = s.matchmembers.size()
 			lobby.maxPlayers = s.maxplayers
 			lobby.password = s.passwordprotected
@@ -45,10 +47,6 @@ func LOBBIES_add(source: Array):
 		
 		lobby.sourceCache = s
 		lobby.fresh = true
-
-func LOBBIES_update(s:Dictionary):
-	var lobby = LOBBIES[s.id]
-	#CONTINUE
 
 # Resets the PLAYERS dictionary
 func PLAYERS_reset():

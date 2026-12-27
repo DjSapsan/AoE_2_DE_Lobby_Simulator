@@ -1,18 +1,10 @@
 extends LineEdit
 
-var regex = RegEx.new()
-var oldtext = ""
-
-func _ready():
-	regex.compile("^[0-9]*$")
-
-func _on_text_changed(new_text):
-	if regex.search(new_text):
-		text = new_text   
-		oldtext = text
-	else:
-		text = oldtext
-	set_caret_column(text.length())
-
-func get_value():
-	return(int(text))
+func _on_text_changed(new_text: String):
+	var digits := ""
+	for c in new_text:
+		if c >= "0" and c <= "9":
+			digits += c
+	if digits != new_text:
+		text = digits
+		set_caret_column(text.length())

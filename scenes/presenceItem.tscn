@@ -63,8 +63,3 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
 theme_override_font_sizes/font_size = 20
 text = "Random"
 vertical_alignment = 1
-
-[connection signal="gui_input" from="pTeam/B_team" to="pTeam/B_team" method="_on_change_team"]
-[connection signal="gui_input" from="pName" to="pName" method="_on_gui_input"]
-[connection signal="mouse_entered" from="pName" to="pName" method="_on_mouse_entered"]
-[connection signal="mouse_exited" from="pName" to="pName" method="_on_mouse_exited"]

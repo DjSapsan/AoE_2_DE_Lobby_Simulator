@@ -510,9 +510,9 @@ func parseOptionBytes(data: PackedByteArray):
 static var optionFunctions: Dictionary = {
 	
 	DATA_MOD_ID_KEY: func(l:LobbyClass,v):
+		l.dataModID = int(v)
 		if (v!="0"):
 			if not l.isModded:	# only applies on the the first load
-				l.dataModID = int(v)
 				l.isModded = true
 				l.title = "🌟 " + l.title
 		pass,
@@ -528,8 +528,7 @@ static var optionFunctions: Dictionary = {
 		pass,
 
 	SHARED_EXPLORATION_KEY: func(l:LobbyClass,v):
-		if v =="y":
-			l.isSharedExploration = true
+		l.isSharedExploration = v == "y"
 		pass,
 	
 	MAP_SIZE_KEY: func(l:LobbyClass,v):
@@ -537,28 +536,23 @@ static var optionFunctions: Dictionary = {
 		pass,
 	
 	LOCK_TEAMS_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isLockTeams = true
+		l.isLockTeams = v == "y"
 		pass,
 	
 	LOCK_SPEED_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isLockSpeed = true
+		l.isLockSpeed = v == "y"
 		pass,
 	
 	ALLOW_CHEATS_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isCheats = true
+		l.isCheats = v == "y"
 		pass,
 	
 	TURBO_MODE_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isTurbo = true
+		l.isTurbo = v == "y"
 		pass,
 	
 	FULL_TECH_TREE_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isFullTech = true
+		l.isFullTech = v == "y"
 		pass,
 	
 	#75 record game
@@ -585,8 +579,7 @@ static var optionFunctions: Dictionary = {
 		pass,
 
 	HIDDEN_KEY: func(l:LobbyClass,v):
-		if v == "1":
-			l.isHideCivs = true
+		l.isHideCivs = v == "1"
 		pass,
 
 	START_IN_KEY: func(l:LobbyClass,v):
@@ -619,8 +612,7 @@ static var optionFunctions: Dictionary = {
 		pass,
 
 	ANTIQUITY_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isAntiquity = true
+		l.isAntiquity = v == "y"
 		pass,
 
 	#64 is custom map
@@ -631,28 +623,23 @@ static var optionFunctions: Dictionary = {
 
 	#is team together
 	TEAM_TOGETHER_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isTogether = true
+		l.isTogether = v == "y"
 		pass,
 	
 	TEAM_POSITION_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isTeamPosition = true
+		l.isTeamPosition = v == "y"
 		pass,
 	
 	#is EW, is SD, is Regicide
 	IS_EW_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isEW = true
+		l.isEW = v == "y"
 		pass,
 	IS_SD_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isSD = true
+		l.isSD = v == "y"
 		pass,
 
 	IS_REGICIDE_KEY: func(l:LobbyClass,v):
-		if v == "y":
-			l.isRegicide = true
+		l.isRegicide = v == "y"
 		pass,	
 	
 	DATA_MOD_NAME_KEY: func(l:LobbyClass,v):

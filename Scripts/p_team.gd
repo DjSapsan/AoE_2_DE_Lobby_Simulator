@@ -12,7 +12,7 @@ func set_team(t:int=0):
 	text = Global.TeamIndex[team_index]
 
 func next_team(plus:int=1):
-	team_index = (team_index + plus) % Global.TeamIndex.size()
+	team_index = posmod(team_index + plus, Global.TeamIndex.size())
 	text = Global.TeamIndex[team_index]
 
 func _on_change_team(event):

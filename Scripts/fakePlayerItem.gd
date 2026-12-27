@@ -2,15 +2,9 @@ extends HBoxContainer
 
 var associatedPlayer : CorePlayerClass
 
-@onready var colorSquare = $pColor
-@onready var eloField = $pElo
-#@onready var smurfLabel = $pSmurf
-@onready var wrateLabel = $pWrate
 @onready var teamSquare = $pTeam
-@onready var flagIcon = $pFlag
 @onready var nameLabel = $pName
-@onready var emptyLabel = $pEmpty
-@onready var teamLabel = $pTeam/P_label
+@onready var teamLabel = $pTeam/B_team
 @onready var eloSelector = %L_elo
 @onready var estimate_elo_setts: CheckBox = %EstimateEloSetts
 @onready var short_names_setts: HSlider = %ShortNamesSetts
@@ -32,6 +26,6 @@ func set_team(t:int=0):
 
 func showName():
 	if associatedPlayer:
-		nameLabel.text = associatedPlayer.getName(short_names_setts.value)
+		nameLabel.text = associatedPlayer.getName(int(short_names_setts.value))
 	else:
 		nameLabel.text = "..."

@@ -198,7 +198,7 @@ func showElo(LB_ID= null):
 
 func showName():
 	if associatedPlayer:
-		nameLabel.text = associatedPlayer.getName(short_names_setts.value)
+		nameLabel.text = associatedPlayer.getName(int(short_names_setts.value))
 	else:
 		nameLabel.text = "..."
 

@@ -53,25 +53,6 @@ func populateLobby():
 	lobbyPlayersList.refreshAllElo()
 	#lobbyPlayersList.refreshAllSmurfs()
 
-func populateSpecLobby():
-	var lobby = Storage.OPENED_LOBBY
-	if not lobby:
-		return
-	for slot in lobbyPlayersList.get_children():
-		slot.changePlayer()
-
-	for t in lobby.slot:
-		for p in lobby.slot[t]:
-			var player = {}
-			var playerSlot = lobbyPlayersList.get_child(int(p.right(1)) - 1)
-			var item = lobby.slot[t][p]
-			player.alias = str(item.get("name"))
-			player.color = int(item.get("color"))
-			player.team = int(item.get("team"))
-			player.civ = str(item.get("civ"))
-			player.country = str(item.get("country"))
-			playerSlot.changePlayer(player, 2)
-
 func on_elo_updated():
 	lobbyPlayersList.refreshAllElo()
 	balanceButton.startBalancing()

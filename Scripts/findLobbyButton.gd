@@ -34,7 +34,7 @@ var autorefresh_time := 0.0
 func _ready() -> void:
 	regex_lobby = RegEx.new()
 	regex_steamID = RegEx.new()
-	regex_lobby.compile("^(\\d{9,}|aoe2de://0/\\d+)$")
+	regex_lobby.compile("^(\\d{9,}|aoe2de://[01]/\\d+)$")
 	regex_steamID.compile(r'"id":(\d+),"steamlobbyid":(\d*)')
 
 	popup.id_pressed.connect(_on_popup_id_pressed)
@@ -92,7 +92,7 @@ func requestLobbies():
 	var lobbies: Array
 	var players: Array
 	var json_string: String
-	var json: Dictionary
+	var json := JSON.new()
 	Storage.STEAM_IDS = {}
 	showStatus("Loading lobbies...")
 	for lobby in Storage.LOBBIES.values():
@@ -108,11 +108,13 @@ func requestLobbies():
 
 		json_string = rawResults[3].get_string_from_utf8()
 		Storage.STEAM_IDS.merge(extract_id_and_lobby(json_string))
-		json = JSON.parse_string(json_string)
-		lobbies = json.matches
+		if json.parse(json_string) != OK or not (json.data is Dictionary and json.data.has("matches")):
+			showStatus("Error: unreadable answer", 1)
+			return
+		lobbies = json.data.matches
 		if lobbies.size() == 0:
 			break
-		players = json.avatars
+		players = json.data.avatars
 
 		Storage.PLAYERS_add(players)
 		Storage.LOBBIES_add(lobbies)
@@ -265,6 +267,10 @@ func openLobby(justRefresh: bool = true):
 			lobby = list.get(id)
 		_:
 			return
+
+	if lobby == null:
+		status.changeStatus("No lobby found")
+		return
 
 	Storage.OPENED_LOBBY = lobby
 	refreshActiveTab()
