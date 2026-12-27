@@ -46,8 +46,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="pName" type="LineEdit" parent="." unique_id=232579295]
-clip_contents = true
 custom_minimum_size = Vector2(0, 30)
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 2
 size_flags_vertical = 4

@@ -105,6 +105,7 @@
 [ext_resource type="Script" uid="uid://cemonjcjm6yvb" path="res://Scripts/checkBox3.gd" id="100_udsy2"]
 [ext_resource type="Texture2D" uid="uid://dc7neaswhddjw" path="res://img/Button.png" id="104_kmo78"]
 [ext_resource type="Script" uid="uid://bw1bclp67u0u8" path="res://Scripts/codeButton.gd" id="105_37hnv"]
+[ext_resource type="Theme" path="res://styles/browser_scrollbar.tres" id="106_scroll"]
 
 [sub_resource type="Theme" id="Theme_pn1ay"]
 
@@ -398,7 +399,6 @@ borderless = false
 max_size = Vector2i(1000, 1000)
 
 [node name="AboutPanel" parent="PopupPanel" unique_id=1256030932 instance=ExtResource("15_cqt5a")]
-anchors_preset = 15
 offset_left = 4.0
 offset_top = 4.0
 offset_right = 796.0
@@ -734,6 +734,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 focus_behavior_recursive = 1
+theme = ExtResource("106_scroll")
 theme_override_styles/panel = SubResource("StyleBoxEmpty_lujj2")
 script = ExtResource("17_7ktkv")
 

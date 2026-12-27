@@ -202,8 +202,7 @@ func showName():
 	else:
 		nameLabel.text = "..."
 
-func showOtherInfo(civID, colorID, team):
-	var civ = Tables.CIVS_TABLE.get(civID,"other")
+func showOtherInfo(civ: String, colorID, team):
 	p_civ.text = civ
 
 	#if ready == 1:

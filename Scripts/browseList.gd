@@ -26,6 +26,7 @@ func _ready() -> void:
 
 	var v_scroll_bar := get_v_scroll_bar()
 	if v_scroll_bar:
+		v_scroll_bar.use_parent_material = false	# the row stripes shader would fade it out
 		v_scroll_bar.value_changed.connect(_on_scroll_value_changed)
 
 	resized.connect(_on_browser_resized)

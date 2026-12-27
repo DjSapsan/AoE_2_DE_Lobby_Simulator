@@ -1,4 +1,4 @@
-[gd_resource type="LabelSettings" load_steps=4 format=3 uid="uid://chq866uvw2nc"]
+[gd_resource type="LabelSettings" format=3 uid="uid://chq866uvw2nc"]
 
 [ext_resource type="FontFile" uid="uid://bcpsxfhmmm8j4" path="res://fonts/NotoColorEmoji-subset.ttf" id="1_emoji"]
 

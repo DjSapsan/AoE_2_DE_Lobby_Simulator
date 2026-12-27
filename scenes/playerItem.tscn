@@ -114,8 +114,8 @@ stretch_mode = 5
 
 [node name="pName" type="Label" parent="." unique_id=1964437105]
 visible = false
-clip_contents = true
 custom_minimum_size = Vector2(0, 30)
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 0

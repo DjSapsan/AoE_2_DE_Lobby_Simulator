@@ -22,6 +22,7 @@ msdf_size=48
 allow_system_fallback=true
 force_autohinter=false
 modulate_color_glyphs=false
+use_missing_glyph=false
 hinting=3
 subpixel_positioning=4
 keep_rounding_remainders=true

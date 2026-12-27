@@ -156,9 +156,13 @@ func getObserverDelayText(delay_seconds: int) -> String:
 	var delay_minutes := int(delay_seconds / 60.0)
 	return "None" if delay_minutes <= 0 else str(delay_minutes) + " min"
 
+# "Huge [240]" and aoe2lobby's "Huge", "Scenario" and its "Custom Scenario" are the same
+func shortName(text: String) -> String:
+	return text.get_slice(" (", 0).get_slice(" [", 0).trim_prefix("Custom ")
+
 func getOptionIndexByText(option: OptionButton, text: String) -> int:
 	for i in range(option.item_count):
-		if option.get_item_text(i) == text:
+		if shortName(option.get_item_text(i)) == shortName(text):
 			return i
 	return -1
 
@@ -209,7 +213,7 @@ func applyCheckModeConstraints() -> void:
 # Mirrors the game UI on the LOBBY side: the opened lobby's own game mode decides
 # which lobby-side display fields are greyed out (Scenario fixes them).
 func applyLobbyModeConstraints(lobby: LobbyClass) -> void:
-	var scenario := lobby != null and lobby.gameModeName == "Scenario"
+	var scenario := lobby != null and lobby.gameModeName.ends_with("Scenario")
 
 	for key in SCENARIO_DISABLED_KEYS:
 		setRealGreyed(realByKey[key], scenario)

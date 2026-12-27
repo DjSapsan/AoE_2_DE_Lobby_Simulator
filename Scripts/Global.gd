@@ -28,7 +28,7 @@ const TeamIndex = [
 const SETTINGS_FILE_PATH = "user://BalanceAge.cfg"
 
 const URL_AOE_API: String = "https://aoe-api.worldsedgelink.com"
-const URL_SPEC_WSS: String = "wss://data.aoe2lobby.com/ws/"
+const URL_SPEC_WSS: String = "wss://data.aoe2lobby.com/ws/spectate/"
 #const URL_SPEC_WSS: String = "wss://aoe2recs.com/dashboard/api/"
 const URL_UPDATE: String = "https://github.com/DjSapsan/AoE-2-DE-Lobby-Simulator/releases/latest"
 const URL_API_Updates = "https://api.github.com/repos/DjSapsan/AoE-2-DE-Lobby-Simulator/releases/latest"
@@ -56,7 +56,7 @@ var OStype:String
 var regex_end_number
 func _ready():
 	# controls without label_settings use the built-in theme font, which has no emoji
-	ThemeDB.fallback_font.fallbacks = [preload("res://fonts/NotoColorEmoji-subset.ttf")]
+	#ThemeDB.fallback_font.fallbacks = [preload("res://fonts/NotoColorEmoji-subset.ttf")]
 	regex_end_number = RegEx.new()
 	regex_end_number.compile("(\\d+)$")
 	match OS.get_name():

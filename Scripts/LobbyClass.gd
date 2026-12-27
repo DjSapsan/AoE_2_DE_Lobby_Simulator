@@ -37,19 +37,11 @@ const IS_SD_KEY := 90
 const IS_REGICIDE_KEY := 91
 const ANTIQUITY_KEY := 100
 
-# aoe2lobby (ongoing matches) has its own value tables: field -> [property, text by value]
+# ongoing matches: aoe2lobby field -> property, for values named by its schema
 const SPEC_TEXTS := {
-	"size": ["size", ["Tiny (2 p) [120]", "Small (3 p) [144]", "Medium (4 p) [168]", "Normal (6 p) [200]", "Large (8 p) [220]", "Huge [240]", "Ludicrous [480]"]],
-	"ai_difficulty": ["AI_difficulty", ["Easiest", "Moderate", "Hard", "Extreme", "Standard", "Hardest"]],
-	"resources": ["resources", ["Standard", "Low", "Medium", "High", "Ultra High", "Infinite", "Random"]],
-	"speed": ["speed", ["Slow", "Casual", "Normal", "Fast"]],
-	"reveal_map": ["mapReveal", ["Normal", "Explored", "All Visible"]],
-	"starting_age": ["startIn", ["Standard", "Dark Age", "Feudal Age", "Castle Age", "Imperial Age", "Post-Imperial Age"]],
-	"ending_age": ["endIn", ["Dark Age", "Imperial Age", "Standard", "Castle Age", "Feudal Age"]],
-	"victory": ["victory", ["Standard", "Conquest", "Time Limit", "Score", "Last Man Standing", "Custom"]],
+	"size": "size", "ai_difficulty": "AI_difficulty", "resources": "resources", "speed": "speed",
+	"reveal_map": "mapReveal", "starting_age": "startIn", "ending_age": "endIn", "victory": "victory",
 }
-const SPEC_MODES := ["Random Map", "Empire Wars", "Regicide", "King of the Hill", "Death Match", "Battle Royale", "Sudden Death", "Capture the Relic", "Defend the Wonder", "Wonder Race", "Scenario", "Co-Op Campaign"]
-const SPEC_SERVERS := ["brazilsouth", "australiasoutheast", "ukwest", "southeastasia", "westeurope", "westus3", "koreacentral", "centralindia", "eastus", "chilecentral", "southcentralus"]
 # aoe2lobby field -> property, for values taken as they are
 const SPEC_FLAGS := {
 	"cheats": "isCheats", "turbo_mode": "isTurbo", "full_tech_tree": "isFullTech", "ew_mode": "isEW",
@@ -57,8 +49,8 @@ const SPEC_FLAGS := {
 	"lock_teams": "isLockTeams", "lock_speed": "isLockSpeed", "team_together": "isTogether",
 	"team_positions": "isTeamPosition", "shared_exploration": "isSharedExploration", "hide_civilizations": "isHideCivs",
 }
-# aoe2lobby civilizations whose ids differ from the game ones (0 = hidden)
-const SPEC_CIVS := {0: -2, 65: 54, 67: 46, 68: 47, 69: 48, 70: 49, 71: 50, 72: 51, 73: 52, 74: 53, 75: 58, 76: 57, 77: 59}
+# aoe2lobby's value tables, as it sends them
+static var specSchema: Dictionary = {}
 
 var id: int
 var steam_id: String
@@ -170,8 +162,8 @@ func setSpecSource(source: Dictionary):
 		dataModName = source.data_mod
 		isModded = true
 	title = ("👁 🌟 " if isModded else "👁 ") + source.description
-	if source.mode != null and int(source.mode) >= 0 and int(source.mode) < SPEC_MODES.size():
-		gameModeName = SPEC_MODES[int(source.mode)]
+	if source.mode != null:
+		gameModeName = specName("mode", int(source.mode), gameModeName)
 	if source.scenario:
 		map = source.scenario.trim_suffix(".aoe2scenario")
 	elif source.custom_map:
@@ -202,12 +194,9 @@ func loadBasicDetails():
 	# 	pass
 
 func loadSpecSettings():
-	var i: int
 	for key in SPEC_TEXTS:
 		if sourceCache[key] != null:
-			i = int(sourceCache[key])
-			if i >= 0 and i < SPEC_TEXTS[key][1].size():
-				set(SPEC_TEXTS[key][0], SPEC_TEXTS[key][1][i])
+			set(SPEC_TEXTS[key], specName(key, int(sourceCache[key]), get(SPEC_TEXTS[key])))
 	for key in SPEC_FLAGS:
 		if sourceCache[key] != null:
 			set(SPEC_FLAGS[key], sourceCache[key])
@@ -217,14 +206,14 @@ func loadSpecSettings():
 		treaty = str(int(sourceCache.treaty_length))
 	if sourceCache.victory_threshold != null:
 		victoryCondition = str(int(sourceCache.victory_threshold))
-	if gameModeName == "Scenario":
+	if gameModeName.ends_with("Scenario"):
 		size = "-"
 
 #level 3 of loading - for searching and filtering
 func loadAllDetails():
 	if isOngoging:
-		if sourceCache.server != null and int(sourceCache.server) >= 0 and int(sourceCache.server) < SPEC_SERVERS.size():
-			server = SPEC_SERVERS[int(sourceCache.server)]
+		if sourceCache.server != null:
+			server = specName("server", int(sourceCache.server), server)
 		if sourceCache.observable != null:
 			isObservable = sourceCache.observable
 		if sourceCache.observer_delay != null:
@@ -266,6 +255,7 @@ func putSpecPlayersInSlots(source: Dictionary):
 	var pos: int
 	var t: int
 	slots.fill(null)
+	civs.fill(65537)
 	totalPlayers = 0
 	for key in source:
 		s = source[key]
@@ -274,7 +264,7 @@ func putSpecPlayersInSlots(source: Dictionary):
 			continue
 		totalPlayers += 1
 		slots[pos] = Storage.PLAYERS[-1] if s.status == 2 else getSpecPlayer(s)
-		civs[pos] = specCiv(int(s.civilization))
+		civs[pos] = int(s.civilization)
 		colors[pos] = int(s.color) if s.color != null else 4294967295
 		t = int(s.team) - 1 if s.team != null else 5	# aoe2lobby: 1 = no team, 2-5 = teams 1-4
 		realTeams[pos] = t if t >= 0 and t < 5 else 5
@@ -288,11 +278,16 @@ func getSpecPlayer(s: Dictionary) -> CorePlayerClass:
 		"country": country if country and country.length() == 2 else "NO",
 	})
 
-# civs missing in aoe2lobby's table come negative and off by one: -63 is the game's 62
-static func specCiv(c: int) -> int:
-	if c < 0:
-		return -c - 1
-	return SPEC_CIVS.get(c, c)
+static func specName(table: String, value: int, missing := "") -> String:
+	return specSchema.get(table, {}).get(str(value), missing)
+
+func civName(slot: int) -> String:
+	var civ := civs[slot]
+	if isOngoging:
+		if civ >= 0:
+			return specName("civilization", civ, Tables.CIVS_TABLE.get(civ, "other"))
+		civ = -civ - 1	# civs missing in aoe2lobby's table come negative and off by one: -63 is the game's 62
+	return Tables.CIVS_TABLE.get(civ, "other")
 
 func decode_options(input: String) -> PackedByteArray:
 	var decoded: PackedByteArray = Marshalls.base64_to_raw(input)
@@ -465,7 +460,7 @@ func parseOptionBytes(data: PackedByteArray):
 		if i + n > data.size():
 			break  # truncated/corrupt or wrong endianness
 
-		var s := data.slice(i, i + n).get_string_from_ascii()
+		var s := data.slice(i, i + n).get_string_from_utf8()
 		i += n
 
 		var sep := s.find(":")

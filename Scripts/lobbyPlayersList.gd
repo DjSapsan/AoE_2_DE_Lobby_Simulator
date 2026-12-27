@@ -47,4 +47,4 @@ func refreshAllNames():
 func refreshAllOtherInfo():
 	var lobby = Storage.OPENED_LOBBY
 	for i in range(8):
-		playerSlots[i].showOtherInfo(lobby.civs[i], lobby.colors[i], lobby.teams[i])
+		playerSlots[i].showOtherInfo(lobby.civName(i), lobby.colors[i], lobby.teams[i])

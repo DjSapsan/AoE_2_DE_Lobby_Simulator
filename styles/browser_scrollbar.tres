@@ -1,0 +1,45 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.125, 0.125, 0.125, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grabber"]
+content_margin_left = 6.0
+content_margin_top = 50.0
+content_margin_right = 6.0
+content_margin_bottom = 50.0
+bg_color = Color(1, 1, 1, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_highlight"]
+content_margin_left = 6.0
+content_margin_top = 50.0
+content_margin_right = 6.0
+content_margin_bottom = 50.0
+bg_color = Color(1, 1, 1, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
+content_margin_left = 6.0
+content_margin_top = 50.0
+content_margin_right = 6.0
+content_margin_bottom = 50.0
+bg_color = Color(0.8, 0.8, 0.8, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[resource]
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_highlight")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_pressed")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_track")

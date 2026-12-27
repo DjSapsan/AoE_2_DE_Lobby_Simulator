@@ -1,4 +1,4 @@
 [gd_scene format=3 uid="uid://j73m5xlsseka"]
 
-[node name="P1_team" type="SpinBox"]
+[node name="P1_team" type="SpinBox" unique_id=969171457]
 max_value = 4.0

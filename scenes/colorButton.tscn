@@ -1,10 +1,10 @@
-[gd_scene load_steps=2 format=3 uid="uid://ou1kir2wup2c"]
+[gd_scene format=3 uid="uid://ou1kir2wup2c"]
 
 [sub_resource type="GDScript" id="GDScript_2u67l"]
 script/source = "extends ColorRect
 "
 
-[node name="ColorRect" type="ColorRect"]
+[node name="ColorRect" type="ColorRect" unique_id=846352969]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -16,7 +16,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 script = SubResource("GDScript_2u67l")
 
-[node name="Button" type="Button" parent="."]
+[node name="Button" type="Button" parent="." unique_id=533333489]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
