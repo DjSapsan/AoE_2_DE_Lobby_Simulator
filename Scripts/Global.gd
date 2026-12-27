@@ -1,6 +1,6 @@
 extends Node
 
-const VERSION = 2.0
+const VERSION = 2.1
 
 # Define color index with explicit colors
 const ColorIndex: Dictionary = {
