@@ -9,27 +9,54 @@ extends MenuButton
 
 @onready var browser = %Browser
 @onready var status = %Status
-@onready var request_spec_node: Node = %WebSocket_spec
+@onready var specFeed = %SpecFeed
 @onready var find_button: Button = %FindButton
 @onready var balance_button: Button = %BalanceButton
 @onready var popup: PopupMenu = get_popup()
 
 var timeElapsed = 0
 var animationActive = false	# also means auto-updating the spectate browser
-#var specsLoading = false
-var isAutorefresh: bool = true
+var isAutorefresh: bool = true:
+	set(value):
+		isAutorefresh = value
+		popup.set_item_checked(0, value)
+		autorefresh_time = 0.0
+		animationActive = value and Global.ACTIVE_BROWSER_ID == 1
 var autorefresh_time := 0.0
 
 func _ready():
 	Global.ACTIVE_BROWSER = $"%Browser/LobbiesListNode"
 	Global.ACTIVE_BROWSER_ID = 0
 	popup.id_pressed.connect(_on_popup_id_pressed)
+	specFeed.matchesLoaded.connect(publishSpecs)
+	specFeed.matchesChanged.connect(_on_matches_changed)
+	specFeed.failed.connect(_on_specs_failed)
+
+func requestSpecs():
+	specFeed.open()
+	if specFeed.loaded:
+		publishSpecs()
+	elif Global.ACTIVE_BROWSER_ID == 1:
+		status.changeStatus("Loading ongoing matches...")
+
+func publishSpecs():
+	LobbyClass.specSchema = specFeed.schema
+	Storage.SPECS_refresh(specFeed.matches)
+	browser.refreshItems()
+	if Global.ACTIVE_BROWSER_ID == 1:
+		status.showAmountOfSpecs()
+
+# with auto-refresh off the list changes only on request
+func _on_matches_changed():
+	if isAutorefresh and Global.ACTIVE_BROWSER_ID == 1:
+		publishSpecs()
+
+func _on_specs_failed(reason: String):
+	if Global.ACTIVE_BROWSER_ID == 1:
+		status.changeStatus("Error loading ongoing matches: " + reason, 1)
 
 func _on_popup_id_pressed(_id:int) -> void:
 	isAutorefresh = !isAutorefresh
-	popup.set_item_checked(0, isAutorefresh)
-	autorefresh_time = 0.0
-	animationActive = isAutorefresh and Global.ACTIVE_BROWSER_ID == 1
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -49,16 +76,11 @@ func _on_switch ():
 		Global.ACTIVE_BROWSER = browser.get_child(1)
 		browser.showSpecs(true)
 		#browser.clearSpecList()
-		request_spec_node.requestSpecs()
-		#specsLoading = true
+		requestSpecs()
 		animationActive = isAutorefresh
 		autorefresh_time = 0.0
 		balance_button.disabled = true
 		#browser.populateSpecList()
-	#elif specsLoading:
-		#specsLoading = false
-		#request_spec_node.disconnectFromSpecSite()
-		#animationActive = false
 	else:
 		Global.ACTIVE_BROWSER_ID = 0
 		labelNode.text = "Lobbies"
@@ -90,4 +112,4 @@ func _process(delta):
 		autorefresh_time += delta
 		if autorefresh_time >= 15.0:
 			autorefresh_time = 0.0
-			request_spec_node.requestSpecs()
+			requestSpecs()

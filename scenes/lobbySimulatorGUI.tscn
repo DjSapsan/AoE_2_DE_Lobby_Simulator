@@ -3,21 +3,19 @@
 [ext_resource type="Script" uid="uid://d1oe36pa2p3lw" path="res://Scripts/main.gd" id="1_fefih"]
 [ext_resource type="FontFile" uid="uid://dige8501rbskh" path="res://fonts/Bion-Bold.otf" id="2_7cxyb"]
 [ext_resource type="Texture2D" uid="uid://d2qavhcl5rx0c" path="res://img/brown-papyrus-paper.jpg" id="3_kawg6"]
-[ext_resource type="Texture2D" uid="uid://s3wbe7hhrjd2" path="res://img/icons8-account-48.png" id="4_aewdw"]
-[ext_resource type="Script" uid="uid://cv10u5mqf2sqm" path="res://Scripts/loadNameButton.gd" id="5_p4ms2"]
 [ext_resource type="StyleBox" uid="uid://bfsny6qtvwp3e" path="res://styles/SearchBarStyleFocused.tres" id="6_r0bsf"]
 [ext_resource type="StyleBox" uid="uid://nplginui37s7" path="res://styles/SearchBarStyle.tres" id="6_uqrwo"]
 [ext_resource type="Texture2D" uid="uid://ibb0uqlolccr" path="res://img/icons8-save-96.png" id="7_3e0dw"]
-[ext_resource type="Script" uid="uid://dh70yedxr5iva" path="res://Scripts/saveNameButton.gd" id="8_qlva8"]
+[ext_resource type="Texture2D" uid="uid://bxud4u6owbmdi" path="res://img/icons8-back-arrow-50.png" id="8_load1"]
 [ext_resource type="Texture2D" uid="uid://duyfvpvqcadha" path="res://img/icons8-search-64.png" id="9_accmd"]
 [ext_resource type="Script" uid="uid://c2ymq1ra44wsl" path="res://Scripts/findLobbyButton.gd" id="10_wwqqj"]
 [ext_resource type="Theme" uid="uid://dwpvf6cranlsf" path="res://styles/main_button_theme.tres" id="11_en781"]
 [ext_resource type="Texture2D" uid="uid://bnifervyccru2" path="res://img/icons8-balance-64.png" id="11_nio3w"]
 [ext_resource type="Script" uid="uid://b2ls1vihfplob" path="res://Scripts/balanceButton.gd" id="12_s7mkd"]
 [ext_resource type="PackedScene" uid="uid://dml1mycatvgxa" path="res://scenes/lobbyOrSpec.tscn" id="13_vkma3"]
-[ext_resource type="Script" uid="uid://cbg3k1vof28x1" path="res://Scripts/aboutButton.gd" id="14_fsqxs"]
+[ext_resource type="Script" uid="uid://b7g1ujry188cc" path="res://Scripts/settingsButton.gd" id="14_fsqxs"]
 [ext_resource type="StyleBox" uid="uid://bne00adfvtnye" path="res://styles/TabSelected.tres" id="14_ro1px"]
-[ext_resource type="PackedScene" uid="uid://51yh5cfuqhes" path="res://scenes/about.tscn" id="15_cqt5a"]
+[ext_resource type="PackedScene" uid="uid://bv3qa11qfow5a" path="res://scenes/settings.tscn" id="15_cqt5a"]
 [ext_resource type="StyleBox" uid="uid://sukvx3vqyo3a" path="res://styles/new_style_box_flat.tres" id="15_u1sjy"]
 [ext_resource type="Script" uid="uid://bt65w1x4w1k1k" path="res://Scripts/tabsNode.gd" id="16_84o23"]
 [ext_resource type="Texture2D" uid="uid://bofcoonv0ffll" path="res://img/314692_lock_icon.png" id="16_wx1bx"]
@@ -47,7 +45,8 @@
 [ext_resource type="Texture2D" uid="uid://dy4urs7txu3ua" path="res://img/binocular/frame_11_delay-0.04s.png" id="31_es6yn"]
 [ext_resource type="Texture2D" uid="uid://q8vfykqirw7b" path="res://img/binocular/frame_12_delay-0.04s.png" id="32_0qmij"]
 [ext_resource type="Texture2D" uid="uid://c7xrgdjxdr4ur" path="res://img/binocular/frame_13_delay-0.04s.png" id="33_ubghg"]
-[ext_resource type="Script" uid="uid://totq0doibl1f" path="res://Scripts/findSpecsScript.gd" id="34_jv8pu"]
+[ext_resource type="Script" uid="uid://cdu6i8vssa5lv" path="res://Scripts/aoeApi.gd" id="34_aoapi"]
+[ext_resource type="Script" uid="uid://totq0doibl1f" path="res://Scripts/specFeed.gd" id="34_jv8pu"]
 [ext_resource type="Texture2D" uid="uid://don2gonuqu7at" path="res://img/binocular/frame_14_delay-0.04s.png" id="34_oxdef"]
 [ext_resource type="Texture2D" uid="uid://c3jfv5xi0xf8o" path="res://img/binocular/frame_15_delay-0.04s.png" id="35_c37aa"]
 [ext_resource type="Texture2D" uid="uid://b4crc1pbruy4o" path="res://img/binocular/frame_16_delay-0.04s.png" id="36_8713f"]
@@ -106,7 +105,9 @@
 [ext_resource type="Texture2D" uid="uid://dc7neaswhddjw" path="res://img/Button.png" id="104_kmo78"]
 [ext_resource type="Script" uid="uid://bw1bclp67u0u8" path="res://Scripts/codeButton.gd" id="105_37hnv"]
 [ext_resource type="Script" uid="uid://c1no7e1etd7gr" path="res://Scripts/editNumber.gd" id="106_editn"]
-[ext_resource type="Theme" path="res://styles/browser_scrollbar.tres" id="106_scroll"]
+[ext_resource type="Theme" uid="uid://5ydesbuy8fmu" path="res://styles/browser_scrollbar.tres" id="106_scroll"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_popup"]
 
 [sub_resource type="Theme" id="Theme_pn1ay"]
 
@@ -391,19 +392,29 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_fefih")
 
+[node name="Network" type="Node" parent="." unique_id=1268339281]
+
+[node name="AoeApi" type="Node" parent="Network" unique_id=1484172466]
+unique_name_in_owner = true
+script = ExtResource("34_aoapi")
+
+[node name="SpecFeed" type="Node" parent="Network" unique_id=872527420]
+unique_name_in_owner = true
+script = ExtResource("34_jv8pu")
+
 [node name="PopupPanel" type="PopupPanel" parent="." unique_id=1774850975]
 unique_name_in_owner = true
-title = "About"
+title = "Settings"
 initial_position = 4
-size = Vector2i(800, 600)
+size = Vector2i(520, 340)
 borderless = false
 max_size = Vector2i(1000, 1000)
+theme_override_styles/panel = SubResource("StyleBoxEmpty_popup")
 
-[node name="AboutPanel" parent="PopupPanel" unique_id=1256030932 instance=ExtResource("15_cqt5a")]
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 796.0
-offset_bottom = 596.0
+[node name="SettingsPanel" parent="PopupPanel" unique_id=1256030932 instance=ExtResource("15_cqt5a")]
+unique_name_in_owner = true
+offset_right = 520.0
+offset_bottom = 340.0
 
 [node name="MainContainer" type="PanelContainer" parent="." unique_id=339486553]
 layout_mode = 1
@@ -451,41 +462,29 @@ caret_blink = true
 caret_blink_interval = 0.4
 script = ExtResource("17_u6to3")
 
-[node name="LoadNameButton" type="Button" parent="MainContainer/Sections/HBoxContainer" unique_id=571276691]
-unique_name_in_owner = true
+[node name="SaveButton" type="Button" parent="MainContainer/Sections/HBoxContainer" unique_id=540118204]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
-tooltip_text = "Load your search text if it was saved"
-theme_override_colors/font_color = Color(0, 0, 0, 0.588235)
-theme_override_colors/font_focus_color = Color(0, 0, 0, 0.501961)
-theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 0, 0, 0.784314)
-theme_override_font_sizes/font_size = 10
-disabled = true
-toggle_mode = true
-text = "Load"
-icon = ExtResource("4_aewdw")
-flat = true
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
-script = ExtResource("5_p4ms2")
-
-[node name="SaveNameButton" type="Button" parent="MainContainer/Sections/HBoxContainer" unique_id=596131379]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-tooltip_text = "Save current settings as default"
+tooltip_text = "Save the current settings as the defaults."
 icon = ExtResource("7_3e0dw")
 icon_alignment = 1
 expand_icon = true
-script = ExtResource("8_qlva8")
 
-[node name="AboutButton" type="Button" parent="MainContainer/Sections/HBoxContainer" unique_id=1578113445]
+[node name="LoadButton" type="Button" parent="MainContainer/Sections/HBoxContainer" unique_id=540118205]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+tooltip_text = "Load saved settings"
+disabled = true
+icon = ExtResource("8_load1")
+icon_alignment = 1
+expand_icon = true
+
+[node name="SettingsButton" type="Button" parent="MainContainer/Sections/HBoxContainer" unique_id=1578113445]
 custom_minimum_size = Vector2(40, 40)
 clip_contents = true
 layout_mode = 2
@@ -499,7 +498,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_asu8v")
 theme_override_styles/hover = SubResource("StyleBoxFlat_fydr7")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_uqffa")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ypvt3")
-text = "?"
+text = "⚙"
 clip_text = true
 expand_icon = true
 script = ExtResource("14_fsqxs")
@@ -534,16 +533,6 @@ popup/item_0/text = "Autorefresh"
 popup/item_0/checkable = 1
 popup/item_0/id = 0
 script = ExtResource("10_wwqqj")
-
-[node name="HTTPRequest_lobbies" type="HTTPRequest" parent="MainContainer/Sections/TopElements/FindButton" unique_id=87466418]
-use_threads = true
-
-[node name="HTTPRequest_smurf" type="HTTPRequest" parent="MainContainer/Sections/TopElements/FindButton" unique_id=2138983431]
-use_threads = true
-
-[node name="WebSocket_spec" type="Node" parent="MainContainer/Sections/TopElements/FindButton" unique_id=700642608]
-unique_name_in_owner = true
-script = ExtResource("34_jv8pu")
 
 [node name="LobbyOrSpec" parent="MainContainer/Sections/TopElements" unique_id=635456711 instance=ExtResource("13_vkma3")]
 unique_name_in_owner = true
@@ -654,6 +643,7 @@ focus_behavior_recursive = 1
 theme_override_constants/separation = 0
 
 [node name="BrowseHeaders" type="HBoxContainer" parent="MainContainer/Sections/TabsNode/Browse/Headers and List" unique_id=686218837]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 focus_behavior_recursive = 1
@@ -970,6 +960,7 @@ clip_text = true
 text_overrun_behavior = 1
 
 [node name="ListOfSettings" type="VBoxContainer" parent="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel" unique_id=372706513]
+unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("29_wq3po")
 
@@ -3112,14 +3103,12 @@ custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 size_flags_vertical = 4
 
-[connection signal="configFileDetected" from="." to="." method="_on_config_file_detected"]
-[connection signal="popup_hide" from="PopupPanel" to="MainContainer/Sections/HBoxContainer/AboutButton" method="_on_popup_panel_popup_hide"]
+[connection signal="popup_hide" from="PopupPanel" to="MainContainer/Sections/HBoxContainer/SettingsButton" method="_on_popup_panel_popup_hide"]
 [connection signal="text_changed" from="MainContainer/Sections/HBoxContainer/SearchField" to="MainContainer/Sections/HBoxContainer/SearchField" method="_on_search_field_text_changed"]
 [connection signal="text_changed" from="MainContainer/Sections/HBoxContainer/SearchField" to="MainContainer/Sections/TabsNode" method="_on_search_field_text_changed"]
-[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/LoadNameButton" to="MainContainer/Sections/HBoxContainer/LoadNameButton" method="_on_pressed"]
-[connection signal="configFileDetected" from="MainContainer/Sections/HBoxContainer/SaveNameButton" to="." method="_on_config_file_detected"]
-[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/SaveNameButton" to="MainContainer/Sections/HBoxContainer/SaveNameButton" method="_save_data"]
-[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/AboutButton" to="MainContainer/Sections/HBoxContainer/AboutButton" method="_on_pressed"]
+[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/SaveButton" to="PopupPanel/SettingsPanel" method="saveConfig"]
+[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/LoadButton" to="PopupPanel/SettingsPanel" method="loadConfig"]
+[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/SettingsButton" to="MainContainer/Sections/HBoxContainer/SettingsButton" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/Sections/TopElements/BalanceButton" to="MainContainer/Sections/TopElements/BalanceButton" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/Sections/TopElements/RebalanceButton" to="MainContainer/Sections/TopElements/BalanceButton" method="startBalancing"]
 [connection signal="pressed" from="MainContainer/Sections/TopElements/UpdateButton" to="." method="_on_update_button_pressed"]

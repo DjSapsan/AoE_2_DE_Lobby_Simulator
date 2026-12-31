@@ -39,6 +39,7 @@ func startBalancing():
 		return
 	disabled = true
 	rebalance_button.visible = false
+	num_teams = number_of_teams_setts.selected + 2
 	var playerNodes = lobbyPlayersList.get_children().filter(func(slot): return slot.associatedPlayer != null)
 	current_teams = balance_teams(playerNodes)
 	refresh_team_display()

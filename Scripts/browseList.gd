@@ -15,8 +15,6 @@ const SHADER_PARAM_SCROLL_OFFSET := "scroll_offset_px"
 @onready var passwordHeader = $"../BrowseHeaders/BrowseFilterPassword"
 @onready var timeHeader = $"../BrowseHeaders/BrowseFilterTime"
 
-const GONE_TIMEOUT := 120.0	# seconds a lobby that left the open list may take to show up as ongoing
-
 var toContinue := false
 var stripeMaterial: ShaderMaterial
 
@@ -45,13 +43,25 @@ func clearAllLobbiesItems():
 func getLobbiesItems():
 	return lobbiesListNode.get_children()
 
-func ammendLobbiesList(source: Array = []):
-	var lobby: LobbyClass
-	for source_lobby in source:
-		lobby = Storage.LOBBIES.get(int(source_lobby.id))
-		if lobby and not lobby.associatedNode:	# started ones are skipped
-			addItem(lobby, lobbiesListNode)
-	applySort()
+# makes the items match the storage and starts loading the details.
+# Spectate items are made only while the spectate list is shown.
+func refreshItems():
+	syncItems(lobbiesListNode, Storage.LOBBIES)	# goes first, started lobbies drop their old items
+	if specListNode.visible:
+		syncItems(specListNode, Storage.SPECS)
+	set_process(true)
+
+func syncItems(list: Control, lobbies: Dictionary):
+	var added := false
+	for lobbyItem in list.get_children():
+		if lobbies.get(lobbyItem.associatedLobby.id) != lobbyItem.associatedLobby:
+			lobbyItem.free()
+	for lobby in lobbies.values():
+		if not lobby.associatedNode:
+			addItem(lobby, list)
+			added = true
+	if added:
+		applySort()
 
 func addItem(lobby: LobbyClass, list: Control):
 	var lobbyItem := lobbyItemScene.instantiate()
@@ -60,75 +70,12 @@ func addItem(lobby: LobbyClass, list: Control):
 	lobby.associatedNode = lobbyItem
 	lobbyItem.refreshUI()
 
-func removeItem(lobby: LobbyClass):
-	if lobby.associatedNode:
-		lobby.associatedNode.free()
-		lobby.associatedNode = null
-
-# lobbies missing from the last refresh wait in GONE for their match to show up as ongoing
-func sweepLobbies():
-	var now := Time.get_unix_time_from_system()
-	var lobby: LobbyClass
-	for id in Storage.LOBBIES.keys():
-		lobby = Storage.LOBBIES[id]
-		if lobby.fresh:
-			continue
-		Storage.LOBBIES.erase(id)
-		removeItem(lobby)
-		if lobby.isObservable:	# others never show up as ongoing
-			lobby.goneTime = now
-			Storage.GONE[id] = lobby
-
-# the source always has all ongoing matches. Known ones stay as they are (only finished
-# ones are removed), new ones are added, open lobbies that started become ongoing.
-# Spectate items exist only while the spectate list is shown.
-func refreshSpecs(source: Dictionary):
-	var showItems: bool = specListNode.visible
-	var added := false
-	var lobby: LobbyClass
-	var id: int
-	for key in source:
-		id = int(key)
-		lobby = Storage.SPECS.get(id)
-		if lobby:
-			if lobby.loadingLevel < 4:
-				lobby.sourceCache = source[key]	# the next loading levels take the newest data
-			continue
-		lobby = Storage.LOBBIES.get(id, Storage.GONE.get(id))
-		if not lobby and Storage.OPENED_LOBBY and Storage.OPENED_LOBBY.id == id:
-			lobby = Storage.OPENED_LOBBY	# the opened lobby keeps its object even after it was dropped
-		if lobby:
-			Storage.LOBBIES.erase(id)
-			Storage.GONE.erase(id)
-			removeItem(lobby)
-			lobby.setSpecSource(source[key])
-		else:
-			lobby = LobbyClass.new(source[key], true)
-		Storage.SPECS[id] = lobby
-		if showItems:
-			addItem(lobby, specListNode)
-			added = true
-	for spec_id in Storage.SPECS.keys():
-		if not source.has(str(spec_id)):
-			removeItem(Storage.SPECS[spec_id])
-			Storage.SPECS.erase(spec_id)
-	var expired := Time.get_unix_time_from_system() - GONE_TIMEOUT
-	for gone_id in Storage.GONE.keys():
-		if Storage.GONE[gone_id].goneTime < expired:
-			Storage.GONE.erase(gone_id)
-	set_process(true)
-	if added:
-		applySort()
-
 func showSpecs(isSpec: bool):
 	lobbiesListNode.visible = not isSpec
 	specListNode.visible = isSpec
 	passwordHeader.visible = not isSpec
 	timeHeader.visible = isSpec
-	if isSpec:
-		for spec in Storage.SPECS.values():
-			if not spec.associatedNode:
-				addItem(spec, specListNode)
+	refreshItems()
 	applySort()
 
 func refreshSpecTimes():

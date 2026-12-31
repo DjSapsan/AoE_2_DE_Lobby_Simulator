@@ -1,21 +1,21 @@
 class_name CorePlayerClass
 
-var id: int
-var alias: String = ""
+# only the @export_storage fields are saved to the disk
+@export_storage var id: int
+@export_storage var alias: String = ""
 var shortAlias: String = ""
 var shortestAlias: String = ""
 
-var country: String = "NO"
-var flag: String = "🌐" #flag if possible
+@export_storage var country: String = "NO"
 var AKA: PackedStringArray
 var isAI: bool = false	#🤖 🖳⚙
 
 var slot #slot reference in a lobby
 
-var stat: Dictionary
-var lastTimeElo: float = -1
+@export_storage var stat: Dictionary
+@export_storage var lastTimeElo: float = -1
 var overridenElo
-var notRanked := true
+@export_storage var notRanked := true
 
 var smurfs: Dictionary [CorePlayerClass, bool]
 var significantSmurfs: bool = false
@@ -42,9 +42,6 @@ static func _static_init():
 	regex_remove_platforms.compile(r"(?i)(\W)*?(twitch(\.tv)?|youtube(\.tv)?)(\W)*")
 
 func updateElo(data: Dictionary) -> void:
-
-	var now = Time.get_unix_time_from_system()
-		
 	data.games = data.wins + data.losses
 	if data.games == 0:
 		data.wr = 0.5
@@ -53,7 +50,6 @@ func updateElo(data: Dictionary) -> void:
 	stat[int(data.leaderboard_id)] = data
 	if data.leaderboard_id == 3 or data.leaderboard_id == 4:
 		notRanked = false
-	lastTimeElo = now
 
 func addSmurf(s:CorePlayerClass):
 	smurfs[s] = true
@@ -61,12 +57,21 @@ func addSmurf(s:CorePlayerClass):
 func hasSmurfs() -> bool:
 	return not smurfs.is_empty()
 
-# Constructor
-func _init(source):
-	id = int(source.profile_id)
+# Constructor, loading from the disk calls it without a source
+func _init(source = null):
+	if source:
+		id = int(source.profile_id)
+		setSource(source)
+		restartExpiration()
+
+func setSource(source):
 	alias = source.alias
+	shortAlias = ""	# both short names are made again when needed
 	country = source.country
-	flag = getFlagCode(source.country)
+
+# the Elo stays outdated, but the expiration counts from now
+func restartExpiration():
+	lastTimeElo = Time.get_unix_time_from_system() - Global.ELO_OUTDATED_MIN * 60 - 1
 
 func getShortStat():
 	var result ="%-20s (ID: %10d)" % [alias, id]
@@ -239,12 +244,12 @@ func makeShortNames() -> void:
 	else:
 		shortestAlias = shortAlias
 
-func getFlagCode(_country: String):
-	if _country == "AI":
+func getFlagCode() -> String:
+	if country == "AI":
 		return "🤖"
-	if _country == "NO":
+	if country == "NO":
 		return "🌐"
-	var code = _country.to_upper()
+	var code = country.to_upper()
 	return char(code[0].unicode_at(0) - 65 + 0x1F1E6) + char(code[1].unicode_at(0) - 65 + 0x1F1E6)
 
 func getStatProperty(lb, property):

@@ -1,9 +1,4 @@
-[gd_resource type="Theme" format=3]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
-content_margin_left = 6.0
-content_margin_right = 6.0
-bg_color = Color(0.125, 0.125, 0.125, 0.5)
+[gd_resource type="Theme" format=3 uid="uid://5ydesbuy8fmu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grabber"]
 content_margin_left = 6.0
@@ -37,6 +32,11 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.125, 0.125, 0.125, 0.5)
 
 [resource]
 VScrollBar/styles/grabber = SubResource("StyleBoxFlat_grabber")

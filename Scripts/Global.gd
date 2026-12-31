@@ -1,6 +1,6 @@
 extends Node
 
-const VERSION = 2.1
+var VERSION: String = ProjectSettings.get_setting("application/config/version")
 
 # Define color index with explicit colors
 const ColorIndex: Dictionary = {
@@ -25,7 +25,7 @@ const TeamIndex = [
 	"?", #5
 ]
 
-const SETTINGS_FILE_PATH = "user://BalanceAge.cfg"
+const SETTINGS_FILE_PATH = "user://settings.cfg"
 
 const URL_AOE_API: String = "https://aoe-api.worldsedgelink.com"
 const URL_SPEC_WSS: String = "wss://data.aoe2lobby.com/ws/spectate/"
@@ -45,9 +45,6 @@ var ELO_SCALE: float = 1.1
 
 var ACTIVE_BROWSER:Control
 var ACTIVE_BROWSER_ID:int = 0
-
-var LAST_LOBBY_UPDATE = 0
-var LAST_SPECS_UPDATE = 0
 
 var ELO_OUTDATED_MIN = 60   #when Elo is counted as outdated so it requires refresh
 

@@ -9,9 +9,13 @@ extends Node
 @onready var map_and_mode: Label = %MapAndMode
 @onready var lobbyLabel: Label = %LobbyLabel
 @onready var main = get_node("/root/Control")
-@onready var find_button: Button = %FindButton
-# Link back to the find button script for data requests
-@export var find_button_path: NodePath
+@onready var api = %AoeApi
+@onready var status = %Status
+
+var eloPending: Dictionary = {}	# ids of the players whose Elo is being loaded
+
+func _ready():
+	Storage.playersLoaded.connect(on_players_loaded)
 
 func closeCurrentLobby():
 	lobbyLabel.text = "no lobby"
@@ -23,10 +27,11 @@ func openSelectedLobby(selected):
 	if Storage.OPENED_LOBBY != selected:
 		closeCurrentLobby()
 		Storage.OPENED_LOBBY = selected
-	if tabsNode.current_tab == 1:
-		refreshLobby()
-	else:
+	if tabsNode.current_tab == 0:
 		tabsNode.current_tab = 1
+	else:
+		refreshLobby()
+		checkTab.refreshLobby()
 
 func refreshLobby():
 	if Storage.OPENED_LOBBY and (tabsNode.current_tab > 0):
@@ -46,12 +51,37 @@ func populateLobby():
 
 	lobbyPlayersList.changePlayersInSlots()
 
-	find_button.requestPlayersElo(lobby.slots)
+	requestElo(lobby.slots)
 
 	#b_smurfs.reset(lobby.isCheckSmurfs)
 	lobbyPlayersList.refreshAllOtherInfo()
 	lobbyPlayersList.refreshAllElo()
 	#lobbyPlayersList.refreshAllSmurfs()
+
+func requestElo(players: Array):
+	var requested := players.filter(func(p): return p and not p.isAI and p.isEloOutdated() and not eloPending.has(p.id))
+	if requested.is_empty():
+		return
+	var ids := requested.map(func(p): return p.id)
+	for id in ids:
+		eloPending[id] = true
+	var answer: Dictionary = await api.getElo(ids)
+	for id in ids:
+		eloPending.erase(id)
+	if answer.error:
+		status.changeStatus("Error loading Elo: " + answer.error, 1)
+		return
+	for p in requested:	# unranked players have no stats, but they were checked too
+		p.lastTimeElo = Time.get_unix_time_from_system()
+		for stat in answer.stats.get(p.id, []):
+			p.updateElo(stat)
+	if not answer.stats.is_empty():
+		on_elo_updated()
+
+# a lobby opened before the saved players were loaded
+func on_players_loaded():
+	if Storage.OPENED_LOBBY:
+		on_elo_updated()
 
 func on_elo_updated():
 	lobbyPlayersList.refreshAllElo()

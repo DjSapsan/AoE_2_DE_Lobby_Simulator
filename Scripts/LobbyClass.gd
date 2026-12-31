@@ -133,19 +133,23 @@ var associatedNode: Control
 var loadingLevel := 0
 var sharingCode := ""
 
-# level 1 of loading
 func _init(source, isSpec := false):
 	if isSpec:
 		id = int(source.matchid)
 		setSpecSource(source)
-		return
-	id = source.id
-	steam_id = Storage.STEAM_IDS.get(int(id), "")
+	else:
+		id = int(source.id)
+		setSource(source)
+
+# level 1 of loading, also refreshes a known lobby
+func setSource(source: Dictionary):
+	sourceCache = source
+	isModded = false	# the options set it again
+	dataModName = "AoE2 DE"
 	title = source.description
-	totalPlayers = source.matchmembers.size()
 	maxPlayers = source.maxplayers
 	password = source.passwordprotected
-	index = str(source.id) + title.to_lower()
+	index = str(id) + title.to_lower()
 	loadingLevel = 1
 
 # level 1 for an ongoing match (aoe2lobby), also turns an open lobby into an ongoing one.
@@ -185,11 +189,13 @@ func setSpecSource(source: Dictionary):
 
 #level 2 of loading - for the list
 func loadBasicDetails():
+	loadingLevel = 2	# goes first, unreadable data must not be retried every frame
 	if isOngoging:
 		loadSpecSettings()
 	else:
 		parseOptionBytes(decode_options(sourceCache.options))
-	loadingLevel = 2
+		# matchmembers skips AI, so the filled slots are counted
+		totalPlayers = parseSlots().filter(func(slot): return not isSlotEmpty(slot)).size()
 	# if title == "test":
 	# 	pass
 
@@ -211,6 +217,7 @@ func loadSpecSettings():
 
 #level 3 of loading - for searching and filtering
 func loadAllDetails():
+	loadingLevel = 3
 	if isOngoging:
 		if sourceCache.server != null:
 			server = specName("server", int(sourceCache.server), server)
@@ -218,19 +225,16 @@ func loadAllDetails():
 			isObservable = sourceCache.observable
 		if sourceCache.observer_delay != null:
 			observerDelay = int(sourceCache.observer_delay * 60)	# minutes in aoe2lobby
-		loadingLevel = 3
 		return
 	server = sourceCache.relayserver_region
 	isVisible = sourceCache.visible > 0
 	isObservable = sourceCache.isobservable > 0
 	observerDelay = int(sourceCache.observerdelay)
-	totalPlayers = sourceCache.matchmembers.size()
 	var player: CorePlayerClass
 	for member in sourceCache.matchmembers:
 		player = Storage.PLAYERS.get(int(member.profile_id))
 		if player:
 			index += player.alias.to_lower()
-	loadingLevel = 3
 
 #level 4 of loading - only when opening the lobby
 func loadInternalDetails():
@@ -239,8 +243,7 @@ func loadInternalDetails():
 	if isOngoging:
 		putSpecPlayersInSlots(sourceCache.slots)
 	else:
-		var slotinfo: Array = JSON.parse_string("["+decode_slots(sourceCache.slotinfo)+"]")[1]
-		putPlayersInSlotsWithInfo(slotinfo)
+		putPlayersInSlotsWithInfo(parseSlots())
 	loadingLevel = 4
 	sourceCache = null
 
@@ -306,6 +309,12 @@ func decode_slots(input: String) -> String:
 	var unzipped: PackedByteArray = decoded.decompress(16384, 1)
 	return unzipped.get_string_from_ascii()
 
+func parseSlots() -> Array:
+	return JSON.parse_string("["+decode_slots(sourceCache.slotinfo)+"]")[1]
+
+func isSlotEmpty(slot: Dictionary) -> bool:
+	return slot.metaData == "IkFBPT0i" or slot.metaData == ""
+
 # Extract dictionary from packed array
 func getDictionary(packed_array: PackedByteArray) -> Dictionary:
 	var printable_array := PackedByteArray()
@@ -349,7 +358,7 @@ func putPlayersInSlotsWithInfo(slotinfo: Array):
 	for slot in slotinfo:
 		profile_id = int(slot["profileInfo.id"])  # Extract profile ID
 
-		if slot.metaData == "IkFBPT0i" or slot.metaData == "": #EMPTY
+		if isSlotEmpty(slot):
 			slots[position] = null
 		#elif slot.metaData == null:
 			#slots[position] = null
@@ -360,7 +369,6 @@ func putPlayersInSlotsWithInfo(slotinfo: Array):
 				player = Storage.PLAYERS[profile_id]
 				meta = decodeMetaData(slot["metaData"])
 
-				index += player.alias.to_lower()
 				slots[position] = player
 				#ready[position] = int(slot["isReady"])
 
@@ -387,7 +395,7 @@ func putPlayersInSlotsWithInfo(slotinfo: Array):
 						else:
 							realTeams[position] = 5
 			else:
-				pass
+				slots[position] = null
 				#print("warning! Got data but no player in the list ", profile_id)
 
 		position = position + 1

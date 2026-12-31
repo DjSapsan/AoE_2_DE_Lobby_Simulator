@@ -52,7 +52,7 @@ func changePlayer(player:CorePlayerClass = null, levelOfDetails:int = 0):
 
 	showDetails(levelOfDetails)
 
-	flagIcon.texture = load("res://fonts/png/" + associatedPlayer.flag + ".png")
+	flagIcon.texture = load("res://fonts/png/" + associatedPlayer.getFlagCode() + ".png")
 	flagIcon.tooltip_text = getFlag()
 
 #0 = empty, 1 = minimal, 2 = full

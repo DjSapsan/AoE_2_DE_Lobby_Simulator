@@ -1,7 +1,5 @@
 extends Control
 
-signal configFileDetected
-
 @onready var BalanceDisplay = %BalanceDisplay
 @onready var updateButton = $MainContainer/Sections/TopElements/UpdateButton
 
@@ -9,19 +7,8 @@ var cmd:String
 #aoe2de://0/307853820
 
 func _ready():
-	var config = ConfigFile.new()
-	var err = config.load(Global.SETTINGS_FILE_PATH)
-	if err != OK:
-		pass
-		#print("Config could not be saved" +str(err))
-	else:
-		configFileDetected.emit()
-		%LoadNameButton._on_pressed()
-
+	%SettingsPanel.loadConfig()
 	checkUpdates()
-
-func _on_config_file_detected():
-	%LoadNameButton.disabled = false
 
 func removeTeamDisplay():
 	for node in BalanceDisplay.get_children():
@@ -56,37 +43,8 @@ func _is_remote_version_newer(remote_tag: String, local_version_text: String) ->
 	return false
 
 func checkUpdates():
-	var http_request := HTTPRequest.new()
-	add_child(http_request)
-
-	var request_error := http_request.request(Global.URL_API_Updates)
-	if request_error != OK:
-		http_request.queue_free()
-		return
-
-	var raw_results: Array = await http_request.request_completed
-	if raw_results.size() < 4:
-		http_request.queue_free()
-		return
-
-	var result_code: int = int(raw_results[0])
-	var http_code: int = int(raw_results[1])
-	var body := raw_results[3] as PackedByteArray
-	http_request.queue_free()
-
-	if result_code != HTTPRequest.RESULT_SUCCESS:
-		return
-	if http_code < 200 or http_code >= 300:
-		return
-
-	var json_results = JSON.parse_string(body.get_string_from_utf8())
-	if typeof(json_results) != TYPE_DICTIONARY:
-		return
-	if not json_results.has("tag_name"):
-		return
-
-	var remote_tag := str(json_results.get("tag_name"))
-	if _is_remote_version_newer(remote_tag, str(Global.VERSION)):
+	var answer: Dictionary = await %AoeApi.getLatestVersion()
+	if not answer.error and _is_remote_version_newer(answer.version, Global.VERSION):
 		updateButton.visible = true
 
 

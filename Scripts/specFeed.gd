@@ -4,9 +4,9 @@ extends Node
 # connect, then changes about every 10 s. The server sends the matches only with permessage-deflate,
 # which WebSocketPeer doesn't support, hence the websocket over TCP/TLS.
 
-@onready var browser = %Browser
-@onready var status = %Status
-@onready var specSwitch = %LobbyOrSpec
+signal matchesLoaded
+signal matchesChanged
+signal failed(reason: String)
 
 const USER_AGENT := "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0"
 const CONNECT_MSEC := 4000	# for each address of the server
@@ -37,6 +37,7 @@ var queue: Array = []	# received messages: [data, compressed]
 var parseTask := -1
 var parsed: Array = []	# filled by the parse task
 var matches: Dictionary = {}	# all ongoing matches by id
+var schema: Dictionary = {}	# the server's value tables
 var loaded := false
 var reported: Dictionary = {}
 
@@ -46,23 +47,14 @@ func _ready():
 func _exit_tree():
 	close()
 
-func requestSpecs():
+# connects unless already connected
+func open():
 	var limit := SILENCE_MSEC if loaded else TIMEOUT_MSEC
 	if state == CLOSED or Time.get_ticks_msec() - lastData > limit:
 		connectToSpecSite()
-	elif loaded:
-		publish()
-	else:
-		showStatus("Loading ongoing matches...")
 
-func publish():
-	browser.refreshSpecs(matches)
-	if Global.ACTIVE_BROWSER_ID == 1:
-		status.showAmountOfSpecs()
-
-func showStatus(txt: String, code := 0):
-	if Global.ACTIVE_BROWSER_ID == 1:
-		status.changeStatus(txt, code)
+func isLoading() -> bool:
+	return state != CLOSED and (not loaded or parseTask != -1)
 
 func connectToSpecSite():
 	close()
@@ -77,7 +69,6 @@ func connectToSpecSite():
 	lastData = Time.get_ticks_msec()
 	state = RESOLVING
 	set_process(true)
-	showStatus("Loading ongoing matches...")
 
 func close():
 	if state == RESOLVING:
@@ -96,7 +87,7 @@ func close():
 func fail(reason: String):
 	close()
 	push_warning("aoe2lobby: " + reason)
-	showStatus("Error loading ongoing matches: " + reason, 1)
+	failed.emit(reason)
 
 func _process(_delta):
 	match state:
@@ -262,12 +253,12 @@ func onMessage(data: Dictionary):
 		var value = data[key]
 		match key:
 			"schema":
-				LobbyClass.specSchema = value
+				schema = value
 			"spectate_match_all":
 				matches = value
 				loaded = true
 				checkFields(matches)
-				publish()
+				matchesLoaded.emit()
 			"spectate_match_update":
 				matches.merge(value, true)
 				checkFields(value)
@@ -283,9 +274,8 @@ func onMessage(data: Dictionary):
 			_:
 				if not key in IGNORED:
 					report("message " + key)
-	# with auto-refresh off the list changes only on request
-	if changed and loaded and specSwitch.isAutorefresh and Global.ACTIVE_BROWSER_ID == 1:
-		publish()
+	if changed and loaded:
+		matchesChanged.emit()
 
 # a change on the server's side shows up here; all matches have the same fields
 func checkFields(list: Dictionary):

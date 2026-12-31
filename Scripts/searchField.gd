@@ -7,16 +7,25 @@ const SORT_ASC := 1
 @onready var finder = %FindButton
 @onready var browser = %Browser
 @onready var tabsNode = %TabsNode
+@onready var browseHeaders = %BrowseHeaders
 
 var lowerTextCache: String = ""
 var currentHeader: Control
 
 var sortButtonActive: Button
 var sortDirection: int = SORT_NONE
-var hidePasswords := false
+var hidePasswords := false:
+	set(value):
+		hidePasswords = value
+		browser.passwordHeader.text = "X" if value else ""
+		applyFilter()
 
-func _ready():
-	pass
+# [header name, direction], the form in which the config keeps it
+var sorting: Array:
+	get:
+		return [String(currentHeader.name), sortDirection]
+	set(value):
+		setSorting(browseHeaders.get_node(value[0]), value[1])
 
 # other tabs use the field to jump to a lobby, the filter keeps the browse text
 func _on_search_field_text_changed(_new_text: String):
@@ -53,46 +62,31 @@ func getNextSortDirection(current_direction: int) -> int:
 		_:
 			return SORT_DESC
 
-func resetHeaderText(header: Control):
-	if header and header.name != "BrowseFilterPassword":
-		header.text = removeArrowsFromTitle(header.text)
-
 func onBrowseHeaderAction(header: Control):
 	if header.name == "BrowseFilterPassword":
 		hidePasswords = !hidePasswords
-		header.text = "X" if hidePasswords else ""
-		applyFilter()
 		return
 
-	if header != currentHeader:
-		if currentHeader:
-			resetHeaderText(currentHeader)
-		currentHeader = header
-		sortDirection = SORT_DESC
-	else:
-		sortDirection = getNextSortDirection(sortDirection)
+	setSorting(header, getNextSortDirection(sortDirection) if header == currentHeader else SORT_DESC)
 
-	header.text = addArrowToTitle(removeArrowsFromTitle(header.text))
-	applySort(header.name)
+func setSorting(header: Control, direction: int):
+	if currentHeader:
+		currentHeader.text = removeArrowsFromTitle(currentHeader.text)
+	currentHeader = header
+	sortDirection = direction
+	header.text = addArrowToTitle(header.text)
+	applySort()
 
-func applySort(sortBy: String = ""):
-	var active_browser = Global.ACTIVE_BROWSER
-
+func applySort():
 	# a hidden header (time in the lobbies mode) doesn't sort
-	if not currentHeader or not currentHeader.visible:
+	if not currentHeader or not currentHeader.visible or sortDirection == SORT_NONE:
 		applyFilter()
 		return
 
-	if sortBy == "":
-		sortBy = currentHeader.name
-
-	if sortDirection == SORT_NONE or sortBy == "":
-		applyFilter()
-		return
-
+	var active_browser = Global.ACTIVE_BROWSER
 	var newOrder = active_browser.get_children()
 
-	match sortBy:
+	match String(currentHeader.name):
 		"BrowseFilterTitles":
 			newOrder.sort_custom(func(a, b): return sortByTitle(a, b, sortDirection))
 		"BrowseFilterPlayers":
