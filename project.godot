@@ -29,6 +29,7 @@ config/windows_native_icon="res://img/aoe.ico"
 [autoload]
 
 Global="*res://Scripts/Global.gd"
+AoeApi="*res://Scripts/aoeApi.gd"
 Storage="*res://Scripts/Storage.gd"
 Tables="*res://Scripts/Tables.gd"
 

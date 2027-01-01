@@ -1,9 +1,9 @@
 class_name LobbyClass
 
 # players keys
-const CIV_KEY := 1
-const COLOR_KEY := 3
-const TEAM_KEY := 7
+const CIV_KEY := "1"	# missing in some lobbies
+const COLOR_KEY := "0"
+const TEAM_KEY := "Team"
 
 # lobby option keys that need special care, all settings are in Tables.SETTINGS
 const GAME_TYPE_KEY := 5
@@ -56,6 +56,7 @@ var dataModID: int
 var isModded: bool = false
 
 var totalPlayers: int = 1
+var playerIDs: Array	# of everyone in the slots, 0 = AI
 var isHideCivs: bool = false
 
 var slots: Array [CorePlayerClass] = [null,null,null,null,null,null,null,null]
@@ -129,13 +130,14 @@ func setSpecSource(source: Dictionary):
 	else:
 		map = source.get("map_name", map)	# missing if the match came without settings
 	# slots_taken/slots_total skip AI and are sometimes 0, so the slots are counted
-	index = str(id) + title.to_lower()
-	totalPlayers = 0
+	index = str(id) + title.to_lower() + map.to_lower()
+	playerIDs = []
 	for slot in source.slots.values():
 		if slot.status == 2 or slot.status == 3:	# AI or player
-			totalPlayers += 1
+			playerIDs.append(int(slot.profileid) if slot.status == 3 else 0)
 			if slot.get("name"):
 				index += slot.name.to_lower()
+	totalPlayers = playerIDs.size()
 	maxPlayers = maxi(int(source.slots_total), totalPlayers)
 	loadingLevel = 1
 
@@ -145,10 +147,11 @@ func loadDetails():
 	if isOngoging:
 		loadSpecSettings()
 		return
+	# matchmembers skips AI, so the filled slots are taken, AI has -1 there
+	playerIDs = parseSlots().filter(func(slot): return not isSlotEmpty(slot)).map(func(slot): return maxi(int(slot["profileInfo.id"]), 0))
+	totalPlayers = playerIDs.size()
 	loadSettings(parseOptionBytes(decode_options(sourceCache.options)))
-	# matchmembers skips AI, so the filled slots are counted
-	totalPlayers = parseSlots().filter(func(slot): return not isSlotEmpty(slot)).size()
-	index = str(id) + sourceCache.description.to_lower()
+	index = str(id) + sourceCache.description.to_lower() + map.to_lower()
 	var player: CorePlayerClass
 	for member in sourceCache.matchmembers:
 		player = Storage.PLAYERS.get(int(member.profile_id))
@@ -215,7 +218,7 @@ func makeCode(settings: Dictionary):
 		if position >= 0:
 			code += str(key) + SettingsCode.toLetter(position)
 	# ongoing matches come only with the name of the mod
-	code += "+%s\n%s" % [map.replace(" ", ""), "?" if isModded and dataModID == 0 else str(dataModID)]
+	code += SettingsCode.encodeSlots(playerIDs) + "+%s\n%s" % [map.replace(" ", ""), "?" if isModded and dataModID == 0 else str(dataModID)]
 
 # lobbies without details fit anything
 func fits(pattern: RegEx) -> bool:
@@ -223,7 +226,7 @@ func fits(pattern: RegEx) -> bool:
 
 #level 3 of loading - only when opening the lobby
 func loadInternalDetails():
-	if not sourceCache:
+	if loadingLevel < 2 or not sourceCache:	# browseList loads level 2 first
 		return
 	if isOngoging:
 		putSpecPlayersInSlots(sourceCache.slots)
@@ -318,10 +321,9 @@ func isSlotEmpty(slot: Dictionary) -> bool:
 # Function to parse slot information and assign players to slots
 func putPlayersInSlotsWithInfo(slotinfo: Array):
 	var position := 0
-	var c := 0
 	var profile_id := 0
 	var player : CorePlayerClass
-	var meta: PackedStringArray
+	var meta: Dictionary
 	totalPlayers = 0
 	for slot in slotinfo:
 		profile_id = int(slot["profileInfo.id"])  # Extract profile ID
@@ -340,19 +342,13 @@ func putPlayersInSlotsWithInfo(slotinfo: Array):
 				slots[position] = player
 				#ready[position] = int(slot["isReady"])
 
-				if player.isAI:
-					pass
-
 				if meta.size() > 0:
 					if isHideCivs:
 						civs[position] = -2
 					else:
-						c = int(meta[CIV_KEY])
-						if c > 45 and c < 65537:
-							pass
-						civs[position] = int(meta[CIV_KEY])
-					colors[position] = int(meta[COLOR_KEY])
-					var t: String = meta.get(TEAM_KEY)
+						civs[position] = int(meta.get(CIV_KEY, -1))	# -1 = unknown
+					colors[position] = int(meta.get(COLOR_KEY, 4294967295))
+					var t: String = meta.get(TEAM_KEY, "")
 					var t_int: int = 0
 					if t == "":
 						realTeams[position] = 5
@@ -368,7 +364,7 @@ func putPlayersInSlotsWithInfo(slotinfo: Array):
 
 		position = position + 1
 
-func decodeMetaData(data) -> PackedStringArray:
+func decodeMetaData(data) -> Dictionary:
 	#if title == "test":
 		#pass
 	var decodedOne := Marshalls.base64_to_raw(data)
@@ -385,7 +381,10 @@ func decodeMetaData(data) -> PackedStringArray:
 			printable_array.append(9)  # tab
 
 	var printable_string := printable_array.get_string_from_ascii()
-	var result: PackedStringArray = printable_string.split("\t", false)
+	var parts := printable_string.split("\t", false)	# each key is followed by its value
+	var result := {}
+	for i in range(1, parts.size(), 2):
+		result[parts[i - 1]] = parts[i]
 	return result
 
 func join() -> void:

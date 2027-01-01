@@ -1,12 +1,14 @@
 extends Node
 
-signal playersLoaded
+signal playersChanged(ids: Array)	# loaded from the disk or from the server
+signal playersFailed(reason: String)
 
 const PLAYERS_PATH := "user://players.dat"
 const PLAYERS_EXPIRE_SEC := 30 * 24 * 3600
 const GONE_TIMEOUT := 120.0	# seconds a lobby that left the open list may take to show up as ongoing
 
 var PLAYERS: Dictionary = {}
+var pendingPlayers: Dictionary = {}	# ids of the players that are being loaded
 
 var LOBBIES: Dictionary = {}	# open lobbies
 var SPECS: Dictionary = {}	# ongoing matches
@@ -102,9 +104,11 @@ func PLAYERS_save():
 func PLAYERS_load() -> Dictionary:
 	var file := FileAccess.open_compressed(PLAYERS_PATH, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
 	var saved = file.get_var(true) if file else null
+	if not saved is Dictionary:
+		saved = {}
 	PLAYERS_onLoaded.call_deferred()
-	playersLoaded.emit.call_deferred()
-	return saved if saved is Dictionary else {}
+	playersChanged.emit.call_deferred(saved.keys())
+	return saved
 
 # players that are already in use keep their objects and take the saved Elo
 func PLAYERS_onLoaded():
@@ -136,6 +140,30 @@ func PLAYERS_add(source: Array):
 		player = PLAYERS_addOne(p)
 		if player.isEloOutdated():
 			player.setSource(p)
+
+# the only way to get players from the server, asks for the unknown and the outdated ones
+func PLAYERS_request(ids: Array):
+	ids = ids.filter(func(id): return id > 0 and not pendingPlayers.has(id) and (not PLAYERS.has(id) or PLAYERS[id].isEloOutdated()))
+	if ids.is_empty():
+		return
+	for id in ids:
+		pendingPlayers[id] = true
+	var answer: Dictionary = await AoeApi.getPlayers(ids)
+	for id in ids:
+		pendingPlayers.erase(id)
+	if answer.error:
+		playersFailed.emit(answer.error)
+		return
+	PLAYERS_add(answer.players)
+	for id in ids:	# unranked players have no stats, but they were checked too
+		var player: CorePlayerClass = PLAYERS.get(id)
+		if player:
+			player.lastTimeElo = Time.get_unix_time_from_system()
+			for stat in answer.stats.get(id, []):
+				player.updateElo(stat)
+	playersChanged.emit(answer.players.map(func(p): return int(p.profile_id)))
+	if savePlayers and not loadThread.is_started():	# the editor's stop button kills the app without the saving on exit
+		PLAYERS_save()
 
 # Returns the player, adds it if it's new
 func PLAYERS_addOne(p) -> CorePlayerClass:

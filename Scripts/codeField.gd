@@ -2,20 +2,31 @@ extends OptionButton
 
 # Lists the saved codes and shows the name of the one that is set on the check tab
 
+# always in the list, a saved code with the same name replaces it
+const PRESETS := {
+	"Arena TG": "8E37A28HIJK41CD82A0AB4A57A81AB65B66B1A79A62A89A90A91A100A+KmFyZW5hKgoq",
+	"BF TG": "8E37A28HIJK41CD0AB4A57A65B66B1A90A+KmJsYWNrIGZvcmVzdCoKKg==",
+	"Nomad TG": "8E37A28HIJK41CD82A0AB4A57A81AB65B66B1A79A62A89A90A91A100A+Km5vbWFkKgoq",
+	"Pro games": "y199325y251265y197388y196240y197964y198035y506898y347269",
+}
+
 @onready var checkTab = %Check
-@onready var settings = %SettingsPanel
+@onready var settings = %Settings
 @onready var status: Label = %Status
 @onready var saveName: LineEdit = %SaveName
+
+func allCodes() -> Dictionary:
+	return PRESETS.merged(settings.savedCodes, true)
 
 func refresh():
 	clear()
 	add_item("-")
-	for title in settings.savedCodes:
+	for title in allCodes():
 		add_item(title)
 	showSelected()
 
 func showSelected():
-	select(([""] + settings.savedCodes.values()).find(checkTab.currentCode))	# "-" is the empty code
+	select(([""] + allCodes().values()).find(checkTab.currentCode))	# "-" is the empty code
 	if selected == -1:
 		text = "custom"
 
@@ -23,7 +34,7 @@ func _on_item_selected(index: int):
 	if index == 0:
 		checkTab.resetSettings()
 	else:
-		checkTab.onCodeInserted(settings.savedCodes[get_item_text(index)])
+		checkTab.onCodeInserted(allCodes()[get_item_text(index)])
 	showSelected()	# the code may be not accepted
 
 # the name is typed right in place of the dropdown

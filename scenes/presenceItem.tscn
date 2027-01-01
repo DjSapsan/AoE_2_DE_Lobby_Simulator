@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://chsa7sqergkst"]
 
 [ext_resource type="Script" uid="uid://bkpc7ioyvbms0" path="res://Scripts/fakePlayerItem.gd" id="1_gvqrq"]
+[ext_resource type="Script" uid="uid://c1no7e1etd7gr" path="res://Scripts/editNumber.gd" id="2_editn"]
 [ext_resource type="FontFile" uid="uid://dige8501rbskh" path="res://fonts/Bion-Bold.otf" id="3_uwk1o"]
 [ext_resource type="Texture2D" uid="uid://dc7neaswhddjw" path="res://img/Button.png" id="6_xauu8"]
 
@@ -17,7 +18,17 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 script = ExtResource("1_gvqrq")
 
-[node name="pTeam" type="TextureButton" parent="." unique_id=173641249]
+[node name="pName" type="LineEdit" parent="." unique_id=232579295]
+custom_minimum_size = Vector2(0, 30)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+placeholder_text = "anyone"
+script = ExtResource("2_editn")
+
+[node name="pRemove" type="TextureButton" parent="." unique_id=173641249]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -27,13 +38,13 @@ texture_normal = ExtResource("6_xauu8")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="B_team" type="Label" parent="pTeam" unique_id=62715573]
+[node name="B_remove" type="Button" parent="pRemove" unique_id=62715573]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -0.5
-offset_bottom = 3.5
+offset_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -41,25 +52,14 @@ theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 1
 theme_override_fonts/font = ExtResource("3_uwk1o")
 theme_override_font_sizes/font_size = 20
-text = "?"
-horizontal_alignment = 1
-vertical_alignment = 1
+text = "X"
+flat = true
 
-[node name="pName" type="LineEdit" parent="." unique_id=232579295]
-custom_minimum_size = Vector2(0, 30)
-clip_contents = true
-layout_mode = 2
-size_flags_horizontal = 2
-size_flags_vertical = 4
-mouse_default_cursor_shape = 2
-text = "nameф3"
+[node name="pMenu" type="PopupMenu" parent="."]
 
-[node name="pCiv" type="Label" parent="." unique_id=1290645854]
-custom_minimum_size = Vector2(0, 30)
-layout_mode = 2
-size_flags_horizontal = 10
-theme_override_colors/font_color = Color(0.288518, 0.288518, 0.288518, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
-theme_override_font_sizes/font_size = 20
-text = "Random"
-vertical_alignment = 1
+[connection signal="editing_toggled" from="pName" to="." method="_on_name_editing_toggled"]
+[connection signal="gui_input" from="pName" to="." method="_on_name_gui_input"]
+[connection signal="text_changed" from="pName" to="." method="_on_name_text_changed"]
+[connection signal="pressed" from="pRemove/B_remove" to="." method="_on_remove_pressed"]
+[connection signal="id_pressed" from="pMenu" to="." method="_on_menu_id_pressed"]
+[connection signal="window_input" from="pMenu" to="." method="_on_menu_window_input"]

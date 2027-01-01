@@ -25,6 +25,7 @@ var settingsFilter: RegEx:
 	set(value):
 		settingsFilter = value
 		applyFilter()
+		browser.refreshItems()	# the lobbies that didn't fit before have no items
 
 # [header name, direction], the form in which the config keeps it
 var sorting: Array:
@@ -44,9 +45,13 @@ func _on_search_field_text_changed(_new_text: String):
 func filterLobby(lobby: LobbyClass) -> bool:
 	if hidePasswords and lobby.password and not lobby.isOngoging:
 		return false
-	if settingsFilter and not lobby.fits(settingsFilter):
-		return false
-	return lowerTextCache == "" or lobby.index.contains(lowerTextCache)
+	return fitsSettings(lobby) and (lowerTextCache == "" or lobby.index.contains(lowerTextCache))
+
+# lobbies that are still waiting for their first details don't
+func fitsSettings(lobby: LobbyClass) -> bool:
+	if not settingsFilter:
+		return true
+	return (lobby.code != "" or lobby.loadingLevel > 1) and lobby.fits(settingsFilter)
 
 func addArrowToTitle(label_text: String) -> String:
 	if sortDirection == SORT_NONE:
@@ -84,47 +89,33 @@ func setSorting(header: Control, direction: int):
 	header.text = addArrowToTitle(header.text)
 	applySort()
 
+# a hidden header (time in the lobbies mode) doesn't sort
+func isSorting() -> bool:
+	return currentHeader and currentHeader.visible and sortDirection != SORT_NONE
+
 func applySort():
-	# a hidden header (time in the lobbies mode) doesn't sort
-	if not currentHeader or not currentHeader.visible or sortDirection == SORT_NONE:
-		applyFilter()
-		return
-
-	var active_browser = Global.ACTIVE_BROWSER
-	var newOrder = active_browser.get_children()
-
-	match String(currentHeader.name):
-		"BrowseFilterTitles":
-			newOrder.sort_custom(func(a, b): return sortByTitle(a, b, sortDirection))
-		"BrowseFilterPlayers":
-			newOrder.sort_custom(func(a, b): return sortByPlayers(a, b, sortDirection))
-		"BrowseFilterType":
-			newOrder.sort_custom(func(a, b): return sortByType(a, b, sortDirection))
-		"BrowseFilterMap":
-			newOrder.sort_custom(func(a, b): return sortByMap(a, b, sortDirection))
-		"BrowseFilterTime":
-			newOrder.sort_custom(func(a, b): return sortByTime(a, b, sortDirection))
-
-	for i in newOrder.size():
-		active_browser.move_child(newOrder[i], i)
-
+	if isSorting():
+		var active_browser = Global.ACTIVE_BROWSER
+		var newOrder = active_browser.get_children()
+		newOrder.sort_custom(func(a, b): return comesFirst(a.associatedLobby, b.associatedLobby))
+		for i in newOrder.size():
+			active_browser.move_child(newOrder[i], i)
 	applyFilter()
 
-static func sortByTitle(a, b, direction: int) -> bool:
-	return direction * (a.associatedLobby.title.casecmp_to(b.associatedLobby.title)) < 0
-
-static func sortByPlayers(a, b, direction: int) -> bool:
-	return direction * (a.associatedLobby.totalPlayers - b.associatedLobby.totalPlayers) < 0
-
-static func sortByType(a, b, direction: int) -> bool:
-	return direction * (a.associatedLobby.gameModeName.casecmp_to(b.associatedLobby.gameModeName)) < 0
-
-static func sortByMap(a, b, direction: int) -> bool:
-	return direction * (str(a.associatedLobby.map).casecmp_to(str(b.associatedLobby.map))) < 0
-
-# by start time, so the order stays right while the shown times tick
-static func sortByTime(a, b, direction: int) -> bool:
-	return direction * (a.associatedLobby.startgametime - b.associatedLobby.startgametime) < 0
+func comesFirst(a: LobbyClass, b: LobbyClass) -> bool:
+	var order := 0
+	match String(currentHeader.name):
+		"BrowseFilterTitles":
+			order = a.title.casecmp_to(b.title)
+		"BrowseFilterPlayers":
+			order = a.totalPlayers - b.totalPlayers
+		"BrowseFilterType":
+			order = a.gameModeName.casecmp_to(b.gameModeName)
+		"BrowseFilterMap":
+			order = a.map.casecmp_to(b.map)
+		"BrowseFilterTime":	# by start time, so the order stays right while the shown times tick
+			order = a.startgametime - b.startgametime
+	return sortDirection * order < 0
 
 func applyFilter():
 	var active_browser = Global.ACTIVE_BROWSER

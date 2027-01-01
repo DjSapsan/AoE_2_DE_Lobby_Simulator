@@ -7,7 +7,7 @@ var cmd:String
 #aoe2de://0/307853820
 
 func _ready():
-	%SettingsPanel.loadConfig()
+	%Settings.loadConfig()
 	checkUpdates()
 
 func removeTeamDisplay():
@@ -43,7 +43,7 @@ func _is_remote_version_newer(remote_tag: String, local_version_text: String) ->
 	return false
 
 func checkUpdates():
-	var answer: Dictionary = await %AoeApi.getLatestVersion()
+	var answer: Dictionary = await AoeApi.getLatestVersion()
 	if not answer.error and _is_remote_version_newer(answer.version, Global.VERSION):
 		updateButton.visible = true
 

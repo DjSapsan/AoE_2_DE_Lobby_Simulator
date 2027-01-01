@@ -11,11 +11,13 @@ var associatedPlayer : CorePlayerClass
 @onready var nameLabel = $pName
 @onready var emptyLabel = $pEmpty
 @onready var teamButton: Button = $pTeam/B_team
+@onready var addSquare = $pAdd
 @onready var eloSelector = %L_elo
 @onready var estimate_elo_setts: CheckBox = %EstimateEloSetts
 @onready var short_names_setts: HSlider = %ShortNamesSetts
 @onready var p_civ: Label = $pCiv
 @onready var balance_button: Button = %BalanceButton
+@onready var checkTab = %Check
 
 var lockTeam = false		# Locks when loaded
 var color_index = 0
@@ -57,6 +59,7 @@ func changePlayer(player:CorePlayerClass = null, levelOfDetails:int = 0):
 
 #0 = empty, 1 = minimal, 2 = full
 func showDetails(level:int = 0):
+	addSquare.visible = level == 1	# only in the check tab
 	match level:
 		0:
 			colorSquare.visible = false
@@ -216,6 +219,9 @@ func showOtherInfo(civ: String, colorID, team):
 func showRealTeam(realTeam):
 	teamButton.set_team(realTeam)
 	
+func _on_add_pressed():
+	checkTab.addPlayer(associatedPlayer)
+
 func onEloChanged(new_text: String):
 	overrideElo(new_text)
 	showElo()

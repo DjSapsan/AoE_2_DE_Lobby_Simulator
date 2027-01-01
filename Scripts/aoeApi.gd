@@ -73,20 +73,22 @@ func extractSteamIDs(text: String) -> Dictionary:
 		pos = m.get_end(0) + 1000	# advance for next match
 	return steamIDs
 
-# stats: player id -> Array of leaderboard stats. Unranked players are missing
-func getElo(ids: Array) -> Dictionary:
+# stats: player id -> Array of leaderboard stats. Unranked players are missing there
+func getPlayers(ids: Array) -> Dictionary:
 	var answer := await fetchGame(Global.URL_HALF_ELO + "[%s]" % ",".join(ids.map(str)), ELO_CODES)
 	if answer.error:
 		return answer
+	var players := []
 	var playerIDs := {}
 	for group in answer.data.get("statGroups", []):
+		players.append(group.members[0])
 		playerIDs[int(group.id)] = int(group.members[0].profile_id)
 	var stats := {}
 	for stat in answer.data.get("leaderboardStats", []):
 		var id = playerIDs.get(int(stat.statgroup_id))
 		if id != null:
 			stats.get_or_add(id, []).append(stat)
-	return {"error": "", "stats": stats}
+	return {"error": "", "players": players, "stats": stats}
 
 func getLatestVersion() -> Dictionary:
 	var answer := await fetch(Global.URL_API_Updates)

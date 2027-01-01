@@ -2,6 +2,9 @@ extends Node
 
 @onready var realPlayersList := %RealPlayersList
 @onready var presencePlayersList := %PresencePlayersList
+@onready var realPlayersHeader: Label = $"VBoxContainer/TopCheck/LobbyReal/Headers and list/DarkerHeaders/LobbyHeaders/L_name"
+@onready var teamingMenu: OptionButton = $"VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders/F_Teaming"
+@onready var presenceMenu: OptionButton = $"VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders/F_Presence"	# of all, of any
 
 @onready var lobbyLabelCheck: Label = %RealLobbyLabel
 @onready var checkCodeLabel: LineEdit = $VBoxContainer/CheckTitlesContainer/CheckCodeLabel
@@ -19,11 +22,18 @@ var currentCode := ""
 var checkByKey: Dictionary = {}	# setting key -> check input
 var realByKey: Dictionary = {}	# setting key -> lobby display element
 
-# teaming of the opened lobby, detected on each refresh: "-", "FFA", "1v1" or "TG"
-var detectedTeaming := "-"
+# ids of the shown slots as they are in the code: "0" = AI, "" = anyone
+var slotIDs: Array:
+	get:
+		return presencePlayersList.get_children().filter(func(slot): return slot.visible).map(func(slot): return slot.id)
+	set(value):
+		for slot in presencePlayersList.get_children():
+			slot.visible = slot.get_index() < value.size()
+			slot.id = value[slot.get_index()] if slot.visible else ""
 
 
 func _ready() -> void:
+	slotIDs = []
 	mapElementsByKey()
 	connectChangeSignals()
 	applyCheckModeConstraints()
@@ -49,6 +59,7 @@ func connectChangeSignals():
 			element.connect("text_changed", onSettingsChanged)
 		elif element is Button:
 			element.connect("state_changed", onSettingsChanged)
+	presenceMenu.item_selected.connect(onSettingsChanged)
 
 func setText(element: Control, value) -> void:
 	element.text = str(value)
@@ -125,13 +136,17 @@ func refreshCode() -> void:
 	for key in Tables.SETTINGS:
 		var letters := getLetters(key)
 		var part := str(key) + letters if letters else ""
-		markDifference(key, part)
+		markDifference(realByKey[key], part)
 		code += part
+
+	var slots := SettingsCode.encodeSlots(slotIDs, presenceMenu.selected == 0)
+	markDifference(realPlayersHeader, slots)
+	code += slots
 
 	var map: String = checkByKey[LobbyClass.MAP_ID_KEY].text.strip_edges()
 	var mod: String = checkByKey[LobbyClass.DATA_MOD_ID_KEY].text.strip_edges()
-	markDifference(LobbyClass.MAP_ID_KEY, SettingsCode.encodeTexts(map, ""))
-	markDifference(LobbyClass.DATA_MOD_ID_KEY, SettingsCode.encodeTexts("", mod))
+	markDifference(realByKey[LobbyClass.MAP_ID_KEY], SettingsCode.encodeTexts(map, ""))
+	markDifference(realByKey[LobbyClass.DATA_MOD_ID_KEY], SettingsCode.encodeTexts("", mod))
 	code += SettingsCode.encodeTexts(map, mod)
 
 	if code != currentCode:
@@ -140,10 +155,10 @@ func refreshCode() -> void:
 		codeField.showSelected()
 		applyFilter()
 
-func markDifference(key: int, part: String) -> void:
+func markDifference(element: Control, part: String) -> void:
 	var lobby := Storage.OPENED_LOBBY
 	var fits := lobby == null or lobby.fits(SettingsCode.toPattern(part))
-	realByKey[key].modulate = 0xffffffff if fits else 0xff0000ff
+	element.modulate = 0xffffffff if fits else 0xff0000ff
 
 func applyFilter() -> void:
 	searchField.settingsFilter = SettingsCode.toPattern(currentCode) if currentCode and codeButton.isFiltering else null
@@ -153,46 +168,35 @@ func setChecks(settings: String, map := "", mod := "") -> void:
 	var letters := SettingsCode.readLetters(settings)
 	for key in Tables.SETTINGS:
 		setLetters(key, letters.get(key, ""))
+	slotIDs = SettingsCode.readSlots(settings)
+	presenceMenu.select(int(settings.contains("y")))
+	Storage.PLAYERS_request(slotIDs.map(func(id): return int(id)))
 	checkByKey[LobbyClass.MAP_ID_KEY].text = "" if map == "*" else map
 	checkByKey[LobbyClass.DATA_MOD_ID_KEY].text = mod if mod.is_valid_int() else ""	# can be * or ?
 	refreshCode()
 	checkCodeLabel.text = currentCode	# even if only the text was edited
 
-# Team values are Global.TeamIndex indexes: 0 = no team, 1-4 = teams, 5 = random ("?").
-func getTeaming(lobby: LobbyClass) -> String:
-	var team_counts := {}	# declared team (1-4) -> player count
-	var player_count := 0
-	var solo_count := 0		# players with no team
-	var random_count := 0	# players with a random ("?") team
+func addSlot() -> void:
+	slotIDs += [""]
+	onSettingsChanged()
 
-	for i in range(lobby.slots.size()):
-		if lobby.slots[i] == null:
-			continue
-		player_count += 1
-		var team := lobby.realTeams[i]
-		if team == 0:
-			solo_count += 1
-		elif team == 5:
-			random_count += 1
-		else:
-			team_counts[team] = int(team_counts.get(team, 0)) + 1
+# the last one unless the slot itself asks for it
+func removeSlot(index := -1) -> void:
+	var ids := slotIDs
+	ids.pop_at(index)
+	slotIDs = ids
+	onSettingsChanged()
 
-	if player_count < 2:
-		return "-"
-
-	# 1v1: exactly 2 players on different teams (no team counts as a team of its own)
-	if player_count == 2 and random_count != 2 and not team_counts.values().has(2):
-		return "1v1"
-
-	# TG: everyone on a random team, or only declared teams of equal size (4v4, 2v2v2v2...)
-	if random_count == player_count:
-		return "TG"
-	if solo_count == 0 and random_count == 0:
-		var sizes: Array = team_counts.values()
-		if sizes[0] >= 2 and sizes.min() == sizes.max():
-			return "TG"
-
-	return "FFA"
+# takes an empty slot if there is one. Only AI can be there several times
+func addPlayer(player: CorePlayerClass) -> void:
+	var id := "0" if player.isAI else str(player.id)
+	if not player.isAI and id in slotIDs:
+		return
+	if not "" in slotIDs:
+		slotIDs += [""]
+	var index := slotIDs.find("")
+	if index >= 0:	# all 8 can be taken
+		presencePlayersList.get_child(index).enter(id)
 
 func changeVictoryConditions(victory:String, condition:int = 0):
 	var conditions := realByKey[LobbyClass.VICTORY_CONDITION_KEY] as Control
@@ -228,10 +232,7 @@ func refreshLobby():
 	if not lobby:
 		return
 
-	if lobby.loadingLevel > 1:
-		lobby.loadInternalDetails()
-
-	detectedTeaming = getTeaming(lobby)
+	lobby.loadInternalDetails()
 	populateCheckLobby(lobby)
 	fillRealElements(lobby)
 	refreshCode()
@@ -241,12 +242,6 @@ func populateCheckLobby(lobby: LobbyClass):
 	realPlayersList.changePlayersInSlots()
 	realPlayersList.refreshAllNames()
 	realPlayersList.showRealTeams()
-
-func closeCurrentLobby():
-	lobbyLabelCheck.text = "no lobby"
-	detectedTeaming = "-"
-	realPlayersList.reset()
-
 
 func onModOpenInput(event: InputEvent) -> void:
 	if not Storage.OPENED_LOBBY:
@@ -259,12 +254,14 @@ func onModOpenInput(event: InputEvent) -> void:
 		OS.shell_open(Global.URL_MODS + str(mod_id))
 
 func resetSettings():
+	teamingMenu.select(0)
 	setChecks("")
 
+# without the players, otherwise only this lobby would fit
 func copyLobby():
 	var lobby := Storage.OPENED_LOBBY
 	if lobby and lobby.code:
-		setChecks(lobby.code.get_slice("+", 0), lobby.map, lobby.code.get_slice("\n", 1))
+		setChecks(lobby.code.get_slice("+", 0).get_slice("x", 0), lobby.map, lobby.code.get_slice("\n", 1))
 
 func onCodeInserted(new_text: String) -> void:
 	var code := new_text.strip_edges()

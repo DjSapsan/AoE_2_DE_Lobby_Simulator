@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://bv3qa11qfow5a"]
+
+[ext_resource type="FontFile" uid="uid://cdav63nqbesn2" path="res://fonts/Bion-Book.otf" id="1_e3aoj"]
+[ext_resource type="Texture2D" uid="uid://d2qavhcl5rx0c" path="res://img/brown-papyrus-paper.jpg" id="2_24n3k"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_v0oq0"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+texture = ExtResource("2_24n3k")
+
+[node name="Credits" type="PopupPanel"]
+title = "Credits"
+size = Vector2i(520, 130)
+borderless = false
+theme_override_styles/panel = SubResource("StyleBoxTexture_v0oq0")
+
+[node name="Text" type="RichTextLabel" parent="."]
+custom_minimum_size = Vector2(480, 0)
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("1_e3aoj")
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
+text = "[center][table=2][cell padding=0,0,16,0]Icons[/cell][cell][color=#1100F0][url=https://icons8.com]Icons8[/url][/color][/cell][cell padding=0,0,16,0]Animation[/cell][cell][color=#1100F0][url=https://www.flaticon.com/free-animated-icons/vision]Freepik, Flaticon[/url][/color][/cell][cell padding=0,0,16,0]Background[/cell][cell][color=#1100F0][url=https://www.freepik.com/photos/brown-wallpaper]rawpixel.com, Freepik[/url][/color][/cell][cell padding=0,0,16,0]Emoji font[/cell][cell][color=#1100F0][url=https://github.com/googlefonts/noto-emoji]Noto Color Emoji, Google[/url][/color] (OFL 1.1)[/cell][/table][/center]"
+fit_content = true
+scroll_active = false

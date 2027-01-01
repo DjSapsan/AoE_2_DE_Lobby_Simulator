@@ -152,6 +152,34 @@ theme_override_font_sizes/font_size = 20
 text = "- empty -"
 horizontal_alignment = 1
 
+[node name="pAdd" type="TextureButton" parent="."]
+visible = false
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+keep_pressed_outside = true
+texture_normal = ExtResource("4_ckqq1")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="B_add" type="Button" parent="pAdd"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -0.5
+offset_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("2_fo3xy")
+theme_override_font_sizes/font_size = 20
+text = ">"
+flat = true
+
 [connection signal="gui_input" from="pElo" to="." method="_on_p_elo_gui_input"]
 [connection signal="text_changed" from="pElo" to="pElo" method="_on_text_changed"]
 [connection signal="text_submitted" from="pElo" to="." method="onEloChanged"]
@@ -159,3 +187,4 @@ horizontal_alignment = 1
 [connection signal="gui_input" from="pName" to="pName" method="_on_gui_input"]
 [connection signal="mouse_entered" from="pName" to="pName" method="_on_mouse_entered"]
 [connection signal="mouse_exited" from="pName" to="pName" method="_on_mouse_exited"]
+[connection signal="pressed" from="pAdd/B_add" to="." method="_on_add_pressed"]

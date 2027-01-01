@@ -15,7 +15,8 @@
 [ext_resource type="PackedScene" uid="uid://dml1mycatvgxa" path="res://scenes/lobbyOrSpec.tscn" id="13_vkma3"]
 [ext_resource type="Script" uid="uid://b7g1ujry188cc" path="res://Scripts/settingsButton.gd" id="14_fsqxs"]
 [ext_resource type="StyleBox" uid="uid://bne00adfvtnye" path="res://styles/TabSelected.tres" id="14_ro1px"]
-[ext_resource type="PackedScene" uid="uid://bv3qa11qfow5a" path="res://scenes/settings.tscn" id="15_cqt5a"]
+[ext_resource type="Script" uid="uid://dvr5yd66l0mph" path="res://Scripts/settings.gd" id="14_setts"]
+[ext_resource type="PackedScene" uid="uid://bv3qa11qfow5a" path="res://scenes/credits.tscn" id="15_cqt5a"]
 [ext_resource type="StyleBox" uid="uid://sukvx3vqyo3a" path="res://styles/new_style_box_flat.tres" id="15_u1sjy"]
 [ext_resource type="Script" uid="uid://bt65w1x4w1k1k" path="res://Scripts/tabsNode.gd" id="16_84o23"]
 [ext_resource type="Texture2D" uid="uid://bofcoonv0ffll" path="res://img/314692_lock_icon.png" id="16_wx1bx"]
@@ -45,7 +46,6 @@
 [ext_resource type="Texture2D" uid="uid://dy4urs7txu3ua" path="res://img/binocular/frame_11_delay-0.04s.png" id="31_es6yn"]
 [ext_resource type="Texture2D" uid="uid://q8vfykqirw7b" path="res://img/binocular/frame_12_delay-0.04s.png" id="32_0qmij"]
 [ext_resource type="Texture2D" uid="uid://c7xrgdjxdr4ur" path="res://img/binocular/frame_13_delay-0.04s.png" id="33_ubghg"]
-[ext_resource type="Script" uid="uid://cdu6i8vssa5lv" path="res://Scripts/aoeApi.gd" id="34_aoapi"]
 [ext_resource type="Script" uid="uid://totq0doibl1f" path="res://Scripts/specFeed.gd" id="34_jv8pu"]
 [ext_resource type="Texture2D" uid="uid://don2gonuqu7at" path="res://img/binocular/frame_14_delay-0.04s.png" id="34_oxdef"]
 [ext_resource type="Texture2D" uid="uid://c3jfv5xi0xf8o" path="res://img/binocular/frame_15_delay-0.04s.png" id="35_c37aa"]
@@ -107,8 +107,6 @@
 [ext_resource type="Script" uid="uid://dfkq1u13wawx5" path="res://Scripts/checkMenu.gd" id="107_cmenu"]
 [ext_resource type="Script" uid="uid://b3q5hgaombeqm" path="res://Scripts/codeField.gd" id="108_cfield"]
 [ext_resource type="StyleBox" uid="uid://cq4w8n2yk7sde" path="res://styles/SharingCodeStyle.tres" id="109_share"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_popup"]
 
 [sub_resource type="Theme" id="Theme_pn1ay"]
 
@@ -395,27 +393,16 @@ script = ExtResource("1_fefih")
 
 [node name="Network" type="Node" parent="." unique_id=1268339281]
 
-[node name="AoeApi" type="Node" parent="Network" unique_id=1484172466]
-unique_name_in_owner = true
-script = ExtResource("34_aoapi")
-
 [node name="SpecFeed" type="Node" parent="Network" unique_id=872527420]
 unique_name_in_owner = true
 script = ExtResource("34_jv8pu")
 
-[node name="PopupPanel" type="PopupPanel" parent="." unique_id=1774850975]
+[node name="Settings" type="Node" parent="." unique_id=1135057945]
 unique_name_in_owner = true
-title = "Settings"
-initial_position = 4
-size = Vector2i(520, 340)
-borderless = false
-max_size = Vector2i(1000, 1000)
-theme_override_styles/panel = SubResource("StyleBoxEmpty_popup")
+script = ExtResource("14_setts")
 
-[node name="SettingsPanel" parent="PopupPanel" unique_id=1256030932 instance=ExtResource("15_cqt5a")]
+[node name="Credits" parent="." unique_id=2002588547 instance=ExtResource("15_cqt5a")]
 unique_name_in_owner = true
-offset_right = 520.0
-offset_bottom = 340.0
 
 [node name="MainContainer" type="PanelContainer" parent="." unique_id=339486553]
 layout_mode = 1
@@ -485,7 +472,7 @@ icon = ExtResource("8_load1")
 icon_alignment = 1
 expand_icon = true
 
-[node name="SettingsButton" type="Button" parent="MainContainer/Sections/HBoxContainer" unique_id=1578113445]
+[node name="SettingsButton" type="MenuButton" parent="MainContainer/Sections/HBoxContainer" unique_id=1578113445]
 custom_minimum_size = Vector2(40, 40)
 clip_contents = true
 layout_mode = 2
@@ -500,8 +487,20 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_fydr7")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_uqffa")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ypvt3")
 text = "⚙"
+flat = false
 clip_text = true
 expand_icon = true
+item_count = 4
+popup/item_0/text = "Keep players on disk"
+popup/item_0/checkable = 1
+popup/item_0/checked = true
+popup/item_0/id = 0
+popup/item_1/text = "Open source"
+popup/item_1/id = 1
+popup/item_2/text = "Show credits"
+popup/item_2/id = 2
+popup/item_3/text = "Version"
+popup/item_3/id = 3
 script = ExtResource("14_fsqxs")
 
 [node name="TopElements" type="HBoxContainer" parent="MainContainer/Sections" unique_id=1730082869]
@@ -629,10 +628,11 @@ theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_hg8t4")
 theme_override_styles/tab_selected = ExtResource("14_ro1px")
 theme_override_styles/tab_disabled = SubResource("StyleBoxFlat_hg8t4")
 theme_override_styles/tab_focus = ExtResource("14_ro1px")
-current_tab = 0
+current_tab = 2
 script = ExtResource("16_84o23")
 
 [node name="Browse" type="PanelContainer" parent="MainContainer/Sections/TabsNode" unique_id=2068362470]
+visible = false
 layout_mode = 2
 focus_behavior_recursive = 1
 theme_override_styles/panel = ExtResource("74_qt3p3")
@@ -1092,7 +1092,6 @@ layout_mode = 2
 
 [node name="Check" type="PanelContainer" parent="MainContainer/Sections/TabsNode" unique_id=404776476]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 theme_override_styles/panel = ExtResource("74_qt3p3")
 script = ExtResource("94_v8aya")
@@ -1928,7 +1927,6 @@ size_flags_vertical = 0
 theme_override_constants/separation = 0
 
 [node name="DarkerHeaders" type="ColorRect" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list" unique_id=593124606]
-modulate = Color(1, 1, 1, 0.39215687)
 custom_minimum_size = Vector2(1, 28)
 layout_mode = 2
 size_flags_vertical = 0
@@ -1946,6 +1944,7 @@ offset_bottom = 12.5
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 0
+theme_override_constants/separation = 1
 
 [node name="offset" type="Container" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders" unique_id=676783608]
 modulate = Color(1, 1, 1, 0.39215687)
@@ -1954,6 +1953,7 @@ mouse_filter = 2
 
 [node name="F_Teaming" type="OptionButton" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders" unique_id=554866372]
 custom_minimum_size = Vector2(0, 22)
+custom_maximum_size = Vector2(40, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -1977,13 +1977,25 @@ popup/item_2/id = 2
 popup/item_3/text = "TG"
 popup/item_3/id = 3
 
-[node name="L_name" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders" unique_id=937970373]
-custom_minimum_size = Vector2(100, 25)
+[node name="F_Presence" type="OptionButton" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders" unique_id=937970373]
+custom_minimum_size = Vector2(122, 22)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Presence"
-label_settings = ExtResource("84_37hnv")
-vertical_alignment = 1
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.2509804, 0.2509804, 0.2509804, 0.5019608)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_7cxyb")
+theme_override_font_sizes/font_size = 12
+theme_override_icons/arrow = SubResource("ImageTexture_1jyxy")
+alignment = 1
+selected = 0
+fit_to_longest_item = false
+item_count = 2
+popup/item_0/text = "Presence of all"
+popup/item_0/id = 0
+popup/item_1/text = "Presence of any"
+popup/item_1/id = 1
 
 [node name="B_add" type="Button" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders" unique_id=1329401162]
 custom_minimum_size = Vector2(34, 20)
@@ -2019,7 +2031,6 @@ mouse_filter = 2
 
 [node name="PresencePlayersList" type="VBoxContainer" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list" unique_id=719386913]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0)
 custom_minimum_size = Vector2(0, 290)
 layout_mode = 2
 size_flags_vertical = 0
@@ -2846,6 +2857,8 @@ custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, -2.5)
 tooltip_text = "Menu to change settings"
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0.95, 0.95, 0.95, 1)
@@ -2878,12 +2891,10 @@ custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 size_flags_vertical = 4
 
-[connection signal="popup_hide" from="PopupPanel" to="MainContainer/Sections/HBoxContainer/SettingsButton" method="_on_popup_panel_popup_hide"]
 [connection signal="text_changed" from="MainContainer/Sections/HBoxContainer/SearchField" to="MainContainer/Sections/HBoxContainer/SearchField" method="_on_search_field_text_changed"]
 [connection signal="text_changed" from="MainContainer/Sections/HBoxContainer/SearchField" to="MainContainer/Sections/TabsNode" method="_on_search_field_text_changed"]
-[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/SaveButton" to="PopupPanel/SettingsPanel" method="saveConfig"]
-[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/LoadButton" to="PopupPanel/SettingsPanel" method="loadConfig"]
-[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/SettingsButton" to="MainContainer/Sections/HBoxContainer/SettingsButton" method="_on_pressed"]
+[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/SaveButton" to="Settings" method="saveConfig"]
+[connection signal="pressed" from="MainContainer/Sections/HBoxContainer/LoadButton" to="Settings" method="loadConfig"]
 [connection signal="pressed" from="MainContainer/Sections/TopElements/BalanceButton" to="MainContainer/Sections/TopElements/BalanceButton" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/Sections/TopElements/RebalanceButton" to="MainContainer/Sections/TopElements/BalanceButton" method="startBalancing"]
 [connection signal="pressed" from="MainContainer/Sections/TopElements/UpdateButton" to="." method="_on_update_button_pressed"]
@@ -2904,6 +2915,8 @@ size_flags_vertical = 4
 [connection signal="value_changed" from="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel/ListOfSettings/ShortNamesSetts" to="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel/ListOfSettings" method="_on_short_names_setts_changed"]
 [connection signal="text_submitted" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer/CheckCodeLabel" to="MainContainer/Sections/TabsNode/Check" method="onCodeInserted"]
 [connection signal="gui_input" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsReal/RealSettingsContainer/F_Location" to="MainContainer/Sections/TabsNode/Check" method="onModOpenInput"]
+[connection signal="pressed" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders/B_add" to="MainContainer/Sections/TabsNode/Check" method="addSlot"]
+[connection signal="pressed" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list/DarkerHeaders/LobbyHeaders/B_remove" to="MainContainer/Sections/TabsNode/Check" method="removeSlot"]
 [connection signal="gui_input" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/RealLobbyFields/F_Data" to="MainContainer/Sections/TabsNode/Check" method="onModOpenInput" flags=3]
 [connection signal="text_changed" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/CheckLobbyFields/F_Data" to="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/CheckLobbyFields/F_Data" method="_on_text_changed"]
 [connection signal="item_selected" from="FloatingContainer/CodeField" to="FloatingContainer/CodeField" method="_on_item_selected"]

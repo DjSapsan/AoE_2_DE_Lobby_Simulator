@@ -1,6 +1,5 @@
 extends MenuButton
 
-@onready var api = %AoeApi
 @onready var specFeed = %SpecFeed
 @onready var specSwitch = %LobbyOrSpec
 
@@ -46,7 +45,7 @@ func removeExpiredWhenIdle():
 	Storage.PLAYERS_removeExpired()
 
 func isBusy() -> bool:
-	return disabled or not lobbyTab.eloPending.is_empty() or browser.is_processing() or specFeed.isLoading() or Storage.loadThread.is_started()
+	return disabled or not Storage.pendingPlayers.is_empty() or browser.is_processing() or specFeed.isLoading() or Storage.loadThread.is_started()
 
 func _on_popup_id_pressed(_id:int) -> void:
 	isAutorefresh = !isAutorefresh
@@ -64,7 +63,7 @@ func requestLobbies():
 		lobby.fresh = false
 
 	for page in MAX_PAGES:
-		var answer: Dictionary = await api.getLobbies(page)
+		var answer: Dictionary = await AoeApi.getLobbies(page)
 		if answer.error:
 			showStatus("Error loading lobbies: " + answer.error, 1)
 			return
