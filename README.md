@@ -1,14 +1,13 @@
-[ls.webm](https://github.com/user-attachments/assets/e03c0b16-d352-4aaa-9a19-720cdf402a96)
+[aoe2lobbysim27.webm](https://github.com/user-attachments/assets/67bb992f-d4d1-4a01-9c39-9b3babebc7cb)
 
 ### Features:
 
 - The fastest lobby loading and refreshing among lobby browsers!
-- Join the lobby in-game by clicking on it
-- Select 1v1 or TG to show and balance, manually override Elo, or estimate "true" Elo
-- Balance for 2 - 4 teams and paste it into game chat
-- Colors explain Elo:
+- Join in-game by alt+clicking on the lobby
+- Advanced balancing of teams. Paste results into game chat 
+- Elo is colored:
 
-  - Gray = no Elo in the selected leaderboard
+  - Grey = no Elo in the selected leaderboard
   - Blue = estimated Elo
   - Black = actual Elo
   - Purple = manually overwritten Elo
@@ -19,26 +18,13 @@
 ### Spectating:
 
 - Spectate in-game with alt+click on the title while in the **spectating mode**
-- Filter games by player name, map or title
+- Filter games by players name, map or title or with settings code
 
-### Lobbycheck:
+### Lobby settings:
 
-- fantastic new feature to check the lobby settings
-- intended for tournaments, community games, etc (please contact for more details)
-- sharing the code just like the map/civ draft!
-- future updates will include:
-
-   - website
-   - more checks
-   - better code sharing
-   - better interface
-
-- the code format is a subject to change
-
-### Bugs:
-
-- New features could introduce new bugs, please report them!
-- Starting in-game spectating doesn't work on Linux for everyone.
+- fantastic new feature to check and filter lobbies
+- can be used for tournaments, community games or just filtering
+- share and reuse the settings code just like the map/civ drafts!
 
 ### Open source!
 
@@ -46,10 +32,14 @@
 - Also contact me if you want to support it
 
 ### TODO:
-- find bugs
-- add more features
+
 - test and fully implement all popular platform, including mobile
 - translations
+
+### Issues:
+
+- New features could introduce new bugs, please report!
+- Starting in-game spectating doesn't work on Linux for everyone.
 
 # Download:
 - [Releases page](https://github.com/DjSapsan/AoE-2-DE-Lobby-Simulator/releases/latest)
