@@ -7,6 +7,8 @@ const SHADER_PARAM_ROW_HEIGHT := "row_height_px"
 const SHADER_PARAM_VIEWPORT_HEIGHT := "viewport_height_px"
 const SHADER_PARAM_SCROLL_OFFSET := "scroll_offset_px"
 
+const DETAILS_USEC := 4000	# how long the details may load in each frame
+
 @onready var searchField: LineEdit = %SearchField
 @onready var findButton = %FindButton
 
@@ -15,7 +17,6 @@ const SHADER_PARAM_SCROLL_OFFSET := "scroll_offset_px"
 @onready var passwordHeader = $"../BrowseHeaders/BrowseFilterPassword"
 @onready var timeHeader = $"../BrowseHeaders/BrowseFilterTime"
 
-var toContinue := false
 var stripeMaterial: ShaderMaterial
 
 func _ready() -> void:
@@ -115,29 +116,22 @@ func _on_browser_resized() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE, true)
 
-#braindead solution to load details over several frames
+#the details load over several frames, the lobbies are already listed and can be joined
 func _process(_delta: float) -> void:
-	var openedLobby: LobbyClass = Storage.OPENED_LOBBY
-	var refreshOpenedLobby := false
-	var refreshBrowseList := false
-	toContinue = false
+	var deadline := Time.get_ticks_usec() + DETAILS_USEC
 	for list in [Storage.LOBBIES, Storage.SPECS]:
 		for lobby: LobbyClass in list.values():
-			if lobby.loadingLevel == 1:
-				lobby.loadBasicDetails()
-				toContinue = true
-			elif lobby.loadingLevel == 2:
-				lobby.loadAllDetails()
-				if openedLobby and lobby == openedLobby:
-					refreshOpenedLobby = true
-			else:
+			if lobby.loadingLevel != 1:
 				continue
-			# ongoing matches get every listed value in level 1
-			if lobby.associatedNode and not lobby.isOngoging:
-				lobby.associatedNode.refreshUI()
-				refreshBrowseList = true
-	if refreshOpenedLobby and Storage.OPENED_LOBBY == openedLobby:
-		findButton.refreshActiveTab()
-	if refreshBrowseList:
+			if Time.get_ticks_usec() > deadline:
+				return
+			lobby.loadDetails()
+			if lobby.associatedNode:
+				if not lobby.isOngoging:	# ongoing matches get every listed value in level 1
+					lobby.associatedNode.refreshUI()
+				lobby.associatedNode.visible = searchField.filterLobby(lobby)
+			if lobby == Storage.OPENED_LOBBY:
+				findButton.refreshActiveTab()
+	set_process(false)
+	if lobbiesListNode.visible:	# the details of ongoing matches don't change their order
 		applySort()
-	set_process(toContinue)

@@ -14,7 +14,7 @@ config/name="Lobby Simulator"
 config/description="See all open lobbies from the AoE2 DE game.
 Connect to a lobby you want.
 Balance players in team games."
-config/version="2.2"
+config/version="2.7"
 run/main_scene="res://scenes/lobbySimulatorGUI.tscn"
 config/use_hidden_project_data_directory=false
 config/features=PackedStringArray("4.9", "GL Compatibility")
@@ -43,7 +43,6 @@ window/size/viewport_height=800
 window/size/initial_position_type=4
 window/size/extend_to_title=true
 window/energy_saving/keep_screen_on=false
-window/subwindows/embed_subwindows=false
 window/per_pixel_transparency/allowed=true
 window/vsync/vsync_mode=0
 

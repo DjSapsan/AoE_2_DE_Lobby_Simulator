@@ -8,6 +8,13 @@ signal state_changed(new_state: int)
 
 var state: int = 2 # 0 = false, 1 = true, 2 = any
 
+# the state as it is in the code: A = false, B = true, nothing = any
+var letters: String:
+	get:
+		return ["A", "B", ""][state]
+	set(value):
+		setState({"A": 0, "B": 1}.get(value, 2))
+
 func _ready() -> void:
 	setState(2)
 

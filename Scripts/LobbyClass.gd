@@ -5,52 +5,29 @@ const CIV_KEY := 1
 const COLOR_KEY := 3
 const TEAM_KEY := 7
 
-# lobby option keys
-const START_IN_KEY := 0
-const ALLOW_CHEATS_KEY := 1
-const END_IN_KEY := 4
+# lobby option keys that need special care, all settings are in Tables.SETTINGS
 const GAME_TYPE_KEY := 5
-const MAP_SIZE_KEY := 8
 const MAP_ID_KEY := 10
 const MAP_RMS_KEY := 11
-const MAX_POP_KEY := 28
-const RESOURCES_KEY := 37
 const SCENARIO_NAME_KEY := 38
-const GAME_SPEED_KEY := 41
-const TREATY_KEY := 57
 const DATA_MOD_ID_KEY := 59
-const AI_DIFFICULTY_KEY := 61
-const FULL_TECH_TREE_KEY := 62
 const DATA_MOD_NAME_KEY := 63
-const LOCK_SPEED_KEY := 65
-const LOCK_TEAMS_KEY := 66
-const SHARED_EXPLORATION_KEY := 76
-const TURBO_MODE_KEY := 79
 const VICTORY_CONDITION_KEY := 80
 const VICTORY_KEY := 81
-const MAP_REVEAL_KEY := 82
 const HIDDEN_KEY := 85
-const TEAM_POSITION_KEY := 86
-const TEAM_TOGETHER_KEY := 87#?
-const IS_EW_KEY := 89
-const IS_SD_KEY := 90
-const IS_REGICIDE_KEY := 91
-const ANTIQUITY_KEY := 100
+# not in the game's options
+const VISIBLE_KEY := 202
+const OBSERVER_DELAY_KEY := 203
+const OBSERVABLE_KEY := 204
+const SERVER_KEY := 205
 
-# ongoing matches: aoe2lobby field -> property, for values named by its schema
-const SPEC_TEXTS := {
-	"size": "size", "ai_difficulty": "AI_difficulty", "resources": "resources", "speed": "speed",
-	"reveal_map": "mapReveal", "starting_age": "startIn", "ending_age": "endIn", "victory": "victory",
-}
-# aoe2lobby field -> property, for values taken as they are
-const SPEC_FLAGS := {
-	"cheats": "isCheats", "turbo_mode": "isTurbo", "full_tech_tree": "isFullTech", "ew_mode": "isEW",
-	"sudden_death_mode": "isSD", "regicide_mode": "isRegicide", "antiquity_mode": "isAntiquity",
-	"lock_teams": "isLockTeams", "lock_speed": "isLockSpeed", "team_together": "isTogether",
-	"team_positions": "isTeamPosition", "shared_exploration": "isSharedExploration", "hide_civilizations": "isHideCivs",
-}
+# aoe2lobby numbers these differently than the game, their values are matched by name
+const SPEC_NAMED := ["mode", "size", "ai_difficulty", "resources", "speed", "reveal_map", "starting_age", "ending_age", "victory", "server"]
+
 # aoe2lobby's value tables, as it sends them
 static var specSchema: Dictionary = {}
+# field -> {aoe2lobby's value: the game's value}, made once for each schema
+static var specValues: Dictionary = {}
 
 var id: int
 var steam_id: String
@@ -64,47 +41,22 @@ var goneTime: float	# when the lobby left the open list
 
 var gameModeName: String
 var map: String = "-"
-var mapID: int
-var size: String
-var AI_difficulty: String
-var resources: String
-var maxPop: int
-var speed: String
-var mapReveal: String
-var startIn: String
-var endIn: String
-var treaty: String
-var victory: String
-var victoryCondition: String
+var isScenario: bool:
+	get:
+		return gameModeName.ends_with("Scenario")	# aoe2lobby calls it "Custom Scenario"
+var victory: String = "-"
+var victoryCondition: int
 
-var isLockSpeed: bool = false
-var isCheats: bool = false
-var isTurbo: bool = false
-var isFullTech: bool = false
-var isEW: bool = false
-var isSD: bool = false
-var isRegicide: bool = false
-var isAntiquity: bool = false
-var isLockTeams: bool = false
-var isTogether: bool = false
-var isTeamPosition: bool = false
-var isSharedExploration: bool = false
+# all the settings, see SettingsCode
+var code: String = ""
 
-var rankedType: String = "-"
-var isVisible: bool = true
 var isObservable: bool = true
-var observerDelay: int = 0
 var dataModName: String = "AoE2 DE"
 var dataModID: int
 var isModded: bool = false
 
 var totalPlayers: int = 1
 var isHideCivs: bool = false
-var server: String
-
-# map options decoded by decode_options: official game key (int) -> raw value string.
-# Kept for the whole lifetime of the lobby.
-var options: Dictionary = {}
 
 var slots: Array [CorePlayerClass] = [null,null,null,null,null,null,null,null]
 var teams: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0]
@@ -126,12 +78,11 @@ var sourceCache
 var associatedNode: Control
 
 # three levels of loading:
-# first = .id, .description, 1 / .maxplayers
-# second = everything
-# third = generating the sharing code
+# 1 = listed and ready to join
+# 2 = everything for the list, searching and filtering
+# 3 = the players are in their slots, only for the opened lobby
 
 var loadingLevel := 0
-var sharingCode := ""
 
 func _init(source, isSpec := false):
 	if isSpec:
@@ -149,7 +100,8 @@ func setSource(source: Dictionary):
 	title = source.description
 	maxPlayers = source.maxplayers
 	password = source.passwordprotected
-	index = str(id) + title.to_lower()
+	if index == "":	# a refreshed lobby stays as it was until the details are loaded again
+		index = str(id) + title.to_lower()
 	loadingLevel = 1
 
 # level 1 for an ongoing match (aoe2lobby), also turns an open lobby into an ongoing one.
@@ -172,10 +124,10 @@ func setSpecSource(source: Dictionary):
 		map = source.scenario.trim_suffix(".aoe2scenario")
 	elif source.custom_map:
 		map = source.custom_map.trim_suffix(".rms")
-	elif int(source.mapid) < 0:	# maps missing in aoe2lobby's table come as their game id
+	elif int(source.get("mapid", 0)) < 0:	# maps missing in aoe2lobby's table come as their game id
 		map = Tables.MAPS_TABLE.get(-int(source.mapid), source.map_name)
 	else:
-		map = source.map_name
+		map = source.get("map_name", map)	# missing if the match came without settings
 	# slots_taken/slots_total skip AI and are sometimes 0, so the slots are counted
 	index = str(id) + title.to_lower()
 	totalPlayers = 0
@@ -187,56 +139,89 @@ func setSpecSource(source: Dictionary):
 	maxPlayers = maxi(int(source.slots_total), totalPlayers)
 	loadingLevel = 1
 
-#level 2 of loading - for the list
-func loadBasicDetails():
+#level 2 of loading - for the list, searching and filtering
+func loadDetails():
 	loadingLevel = 2	# goes first, unreadable data must not be retried every frame
 	if isOngoging:
 		loadSpecSettings()
-	else:
-		parseOptionBytes(decode_options(sourceCache.options))
-		# matchmembers skips AI, so the filled slots are counted
-		totalPlayers = parseSlots().filter(func(slot): return not isSlotEmpty(slot)).size()
-	# if title == "test":
-	# 	pass
-
-func loadSpecSettings():
-	for key in SPEC_TEXTS:
-		if sourceCache[key] != null:
-			set(SPEC_TEXTS[key], specName(key, int(sourceCache[key]), get(SPEC_TEXTS[key])))
-	for key in SPEC_FLAGS:
-		if sourceCache[key] != null:
-			set(SPEC_FLAGS[key], sourceCache[key])
-	if sourceCache.population != null:
-		maxPop = int(sourceCache.population)
-	if sourceCache.treaty_length != null:
-		treaty = str(int(sourceCache.treaty_length))
-	if sourceCache.victory_threshold != null:
-		victoryCondition = str(int(sourceCache.victory_threshold))
-	if gameModeName.ends_with("Scenario"):
-		size = "-"
-
-#level 3 of loading - for searching and filtering
-func loadAllDetails():
-	loadingLevel = 3
-	if isOngoging:
-		if sourceCache.server != null:
-			server = specName("server", int(sourceCache.server), server)
-		if sourceCache.observable != null:
-			isObservable = sourceCache.observable
-		if sourceCache.observer_delay != null:
-			observerDelay = int(sourceCache.observer_delay * 60)	# minutes in aoe2lobby
 		return
-	server = sourceCache.relayserver_region
-	isVisible = sourceCache.visible > 0
-	isObservable = sourceCache.isobservable > 0
-	observerDelay = int(sourceCache.observerdelay)
+	loadSettings(parseOptionBytes(decode_options(sourceCache.options)))
+	# matchmembers skips AI, so the filled slots are counted
+	totalPlayers = parseSlots().filter(func(slot): return not isSlotEmpty(slot)).size()
+	index = str(id) + sourceCache.description.to_lower()
 	var player: CorePlayerClass
 	for member in sourceCache.matchmembers:
 		player = Storage.PLAYERS.get(int(member.profile_id))
 		if player:
 			index += player.alias.to_lower()
 
-#level 4 of loading - only when opening the lobby
+func loadSettings(options: Dictionary):
+	var settings := {}
+	for key in Tables.SETTINGS:
+		if options.has(key):
+			settings[key] = 1 if options[key] == "y" else int(options[key])
+	isObservable = sourceCache.isobservable > 0
+	settings[OBSERVABLE_KEY] = int(isObservable)
+	settings[VISIBLE_KEY] = int(sourceCache.visible > 0)
+	settings[OBSERVER_DELAY_KEY] = int(sourceCache.observerdelay)
+	settings[SERVER_KEY] = sourceCache.relayserver_region
+
+	gameModeName = Tables.GAME_TYPE_TABLE.get(settings.get(GAME_TYPE_KEY), "?")
+	victory = Tables.LOBBY_VICTORY_TABLE.get(settings.get(VICTORY_KEY), "-")
+	victoryCondition = settings.get(VICTORY_CONDITION_KEY, 0)
+	isHideCivs = settings.get(HIDDEN_KEY) == 1
+
+	map = Tables.MAPS_TABLE.get(int(options.get(MAP_ID_KEY, "")), "?")
+	if options.get(SCENARIO_NAME_KEY, "") != "":	# an empty name comes with usual maps too
+		map = options[SCENARIO_NAME_KEY].trim_suffix(".aoe2scenario")
+	elif map == "?" and options.get(MAP_RMS_KEY, "") != "":	# so does an unused custom map
+		map = options[MAP_RMS_KEY].left(-4)
+
+	dataModID = int(options.get(DATA_MOD_ID_KEY, ""))
+	dataModName = options.get(DATA_MOD_NAME_KEY, dataModName)
+	if dataModID != 0 and not isModded:	# only applies on the first load
+		isModded = true
+		title = "🌟 " + title
+	makeCode(settings)
+
+func loadSpecSettings():
+	if sourceCache.mode == null and code != "":
+		return	# some matches come without settings, the open lobby's ones stay
+	var settings := {VISIBLE_KEY: 1}
+	var field: String
+	for key in Tables.SETTINGS:
+		field = Tables.SETTINGS[key][2]
+		if sourceCache.get(field) != null:
+			settings[key] = int(sourceCache[field])
+			if specValues.has(field):
+				settings[key] = specValues[field].get(settings[key])
+	if sourceCache.observer_delay != null:
+		settings[OBSERVER_DELAY_KEY] = int(sourceCache.observer_delay * 60)	# minutes in aoe2lobby
+	if sourceCache.victory != null:
+		victory = specName("victory", int(sourceCache.victory), victory)
+	if sourceCache.victory_threshold != null:
+		victoryCondition = int(sourceCache.victory_threshold)
+	makeCode(settings)
+
+# The code is the only form in which a lobby keeps its settings, the check tab shows, copies and filters by it
+func makeCode(settings: Dictionary):
+	var position: int
+	settings[VICTORY_CONDITION_KEY] = "%s:%d" % [victory, victoryCondition]
+	code = ""
+	for key in Tables.SETTINGS:
+		if isScenario and key in Tables.SCENARIO_HIDDEN:
+			continue
+		position = Tables.SETTINGS[key][1].keys().find(settings.get(key))
+		if position >= 0:
+			code += str(key) + SettingsCode.toLetter(position)
+	# ongoing matches come only with the name of the mod
+	code += "+%s\n%s" % [map.replace(" ", ""), "?" if isModded and dataModID == 0 else str(dataModID)]
+
+# lobbies without details fit anything
+func fits(pattern: RegEx) -> bool:
+	return code == "" or pattern.search(code) != null
+
+#level 3 of loading - only when opening the lobby
 func loadInternalDetails():
 	if not sourceCache:
 		return
@@ -244,12 +229,8 @@ func loadInternalDetails():
 		putSpecPlayersInSlots(sourceCache.slots)
 	else:
 		putPlayersInSlotsWithInfo(parseSlots())
-	loadingLevel = 4
+	loadingLevel = 3
 	sourceCache = null
-
-#only on demand
-func loadSharingCode(code: String):
-	sharingCode = code
 
 # aoe2lobby slots are "s1".."s8"; status 2 = AI, 3 = player, others are open/closed.
 # Civs are not hidden: they are revealed once the game runs.
@@ -280,6 +261,25 @@ func getSpecPlayer(s: Dictionary) -> CorePlayerClass:
 		"alias": s.name if s.get("name") else str(int(s.profileid)),
 		"country": country if country and country.length() == 2 else "NO",
 	})
+
+static func setSpecSchema(schema: Dictionary):
+	if is_same(schema, specSchema):
+		return
+	specSchema = schema
+	specValues.clear()
+	for setting in Tables.SETTINGS.values():
+		if not setting[2] in SPEC_NAMED:
+			continue
+		var values := {}
+		for number in schema.get(setting[2], {}):
+			for value in setting[1]:
+				if shortName(setting[1][value]) == shortName(schema[setting[2]][number]):
+					values[int(number)] = value
+		specValues[setting[2]] = values
+
+# "Huge [240]" and aoe2lobby's "Huge", "Scenario" and its "Custom Scenario" are the same
+static func shortName(text: String) -> String:
+	return text.get_slice(" (", 0).get_slice(" [", 0).trim_prefix("Custom ")
 
 static func specName(table: String, value: int, missing := "") -> String:
 	return specSchema.get(table, {}).get(str(value), missing)
@@ -314,38 +314,6 @@ func parseSlots() -> Array:
 
 func isSlotEmpty(slot: Dictionary) -> bool:
 	return slot.metaData == "IkFBPT0i" or slot.metaData == ""
-
-# Extract dictionary from packed array
-func getDictionary(packed_array: PackedByteArray) -> Dictionary:
-	var printable_array := PackedByteArray()
-	
-	var byte: int
-	for i in range(5, packed_array.size()):
-		byte = packed_array[i]
-		if byte >= 32 and byte <= 126:  # ASCII printable range
-			printable_array.append(byte)
-		else:
-			printable_array.append(9)  #tab
-
-	var printable_string := printable_array.get_string_from_ascii()
-
-	var dictionary := {}
-	var pairs := printable_string.split("\t", false)
-
-	var key_value: PackedStringArray
-	var key: int
-	var value
-	for pair in pairs:
-		if pair.find(":") != -1:
-			key_value = pair.split(":", false)
-			if key_value.size() == 2:
-				key = int(key_value[0])
-				value = key_value[1]
-				dictionary[key] = value
-
-	#if title == "test":
-		#pass
-	return dictionary
 
 # Function to parse slot information and assign players to slots
 func putPlayersInSlotsWithInfo(slotinfo: Array):
@@ -450,13 +418,14 @@ func _read_u32_le(data: PackedByteArray, offset: int) -> int:
 
 # static var debug_baseline_by_lobby: Dictionary = {}
 
-func parseOptionBytes(data: PackedByteArray):
+# the game's key -> raw value
+func parseOptionBytes(data: PackedByteArray) -> Dictionary:
 	# var debugStringK = ""
 	# var debugStringV = ""
 	#if title == "test":
 		#pass
 		
-	options.clear()
+	var options := {}
 	var i := 1
 
 	while i + 4 <= data.size():
@@ -482,8 +451,6 @@ func parseOptionBytes(data: PackedByteArray):
 		# debugStringV += val_str + ", "
 
 		options[key] = val_str
-		if optionFunctions.has(key):
-			optionFunctions[key].call(self, val_str)
 		
 	# if id==457229479:
 	# 	pass
@@ -512,150 +479,5 @@ func parseOptionBytes(data: PackedByteArray):
 	# 	#print("\nParsed options: ")
 	# 	#print("\n",debugStringK)
 	# 	#print("\n",debugStringV)
-	
 
-# array of functions for each option key to avoid if-else:
-static var optionFunctions: Dictionary = {
-	
-	DATA_MOD_ID_KEY: func(l:LobbyClass,v):
-		l.dataModID = int(v)
-		if (v!="0"):
-			if not l.isModded:	# only applies on the the first load
-				l.isModded = true
-				l.title = "🌟 " + l.title
-		pass,
-
-	SCENARIO_NAME_KEY: func(l:LobbyClass,v:String):
-		l.map = v.trim_suffix(".aoe2scenario")
-		l.gameModeName = "Scenario"
-		l.size = "-"
-		pass,
-
-	MAX_POP_KEY: func(l:LobbyClass,v):
-		l.maxPop = int(v)
-		pass,
-
-	SHARED_EXPLORATION_KEY: func(l:LobbyClass,v):
-		l.isSharedExploration = v == "y"
-		pass,
-	
-	MAP_SIZE_KEY: func(l:LobbyClass,v):
-		l.size = Tables.MAP_SIZES_TABLE.get(int(v), "?")
-		pass,
-	
-	LOCK_TEAMS_KEY: func(l:LobbyClass,v):
-		l.isLockTeams = v == "y"
-		pass,
-	
-	LOCK_SPEED_KEY: func(l:LobbyClass,v):
-		l.isLockSpeed = v == "y"
-		pass,
-	
-	ALLOW_CHEATS_KEY: func(l:LobbyClass,v):
-		l.isCheats = v == "y"
-		pass,
-	
-	TURBO_MODE_KEY: func(l:LobbyClass,v):
-		l.isTurbo = v == "y"
-		pass,
-	
-	FULL_TECH_TREE_KEY: func(l:LobbyClass,v):
-		l.isFullTech = v == "y"
-		pass,
-	
-	#75 record game
-	# 75: func(l:LobbyClass,v):
-	# 	if v == "y":
-	# 		l.isRecording = true
-	# 	pass,
-
-	#extreme, hardest, hard, moderate, standard, easiest
-	AI_DIFFICULTY_KEY: func(l:LobbyClass,v):
-		l.AI_difficulty = Tables.LOBBY_AI_DIFFICULTY_TABLE.get(int(v), "?")
-		pass,
-	
-	RESOURCES_KEY: func(l:LobbyClass,v):
-		l.resources = Tables.LOBBY_RESOURCES_TABLE.get(int(v), "?")
-		pass,
-
-	GAME_SPEED_KEY: func(l:LobbyClass,v):
-		l.speed = Tables.LOBBY_SPEED_TABLE.get(int(v), "?")
-		pass,
-
-	MAP_REVEAL_KEY: func(l:LobbyClass,v):
-		l.mapReveal = Tables.LOBBY_MAP_REVEAL_TABLE.get(int(v), "?")
-		pass,
-
-	HIDDEN_KEY: func(l:LobbyClass,v):
-		l.isHideCivs = v == "1"
-		pass,
-
-	START_IN_KEY: func(l:LobbyClass,v):
-		l.startIn = Tables.LOBBY_START_IN_TABLE.get(int(v), "?")
-		pass,
-	
-	END_IN_KEY: func(l:LobbyClass,v):
-		l.endIn = Tables.LOBBY_END_IN_TABLE.get(int(v), "?")
-		pass,
-
-	TREATY_KEY: func(l:LobbyClass,v):
-		l.treaty = v
-		pass,
-
-	GAME_TYPE_KEY: func(l:LobbyClass,v):
-		l.gameModeName = Tables.GAME_TYPE_TABLE.get(int(v), "?")
-		pass,
-
-	MAP_ID_KEY: func(l:LobbyClass,v):
-		l.map = Tables.MAPS_TABLE.get(int(v), "?")
-		l.mapID = int(v)
-		pass,
-
-	VICTORY_CONDITION_KEY: func(l:LobbyClass,v):
-		l.victoryCondition = v
-		pass,
-
-	VICTORY_KEY: func(l:LobbyClass,v):
-		l.victory = Tables.LOBBY_VICTORY_TABLE.get(int(v), "-")
-		pass,
-
-	ANTIQUITY_KEY: func(l:LobbyClass,v):
-		l.isAntiquity = v == "y"
-		pass,
-
-	#64 is custom map
-	# 64: func(l:LobbyClass,v):
-	# 	if v == "y":
-	# 		l.gameModeName = "Scenario"
-	# 	pass,
-
-	#is team together
-	TEAM_TOGETHER_KEY: func(l:LobbyClass,v):
-		l.isTogether = v == "y"
-		pass,
-	
-	TEAM_POSITION_KEY: func(l:LobbyClass,v):
-		l.isTeamPosition = v == "y"
-		pass,
-	
-	#is EW, is SD, is Regicide
-	IS_EW_KEY: func(l:LobbyClass,v):
-		l.isEW = v == "y"
-		pass,
-	IS_SD_KEY: func(l:LobbyClass,v):
-		l.isSD = v == "y"
-		pass,
-
-	IS_REGICIDE_KEY: func(l:LobbyClass,v):
-		l.isRegicide = v == "y"
-		pass,	
-	
-	DATA_MOD_NAME_KEY: func(l:LobbyClass,v):
-		l.dataModName = v
-		pass,
-
-	#take the value and remove last 4 chars
-	MAP_RMS_KEY: func(l:LobbyClass,v):
-		l.map = v.left(-4)
-		pass,
-}
+	return options

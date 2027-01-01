@@ -97,15 +97,16 @@
 [ext_resource type="Script" uid="uid://ldj5j3u8bjy" path="res://Scripts/checkTab.gd" id="94_v8aya"]
 [ext_resource type="Texture2D" uid="uid://3yti2xodbari" path="res://img/checkbox_back.png" id="95_1jyxy"]
 [ext_resource type="Script" uid="uid://ltqq5oeiyl48" path="res://Scripts/checkPlayerList.gd" id="95_f7twt"]
-[ext_resource type="Script" uid="uid://dyjgch3dtl8po" path="res://Scripts/checkCodeLabel.gd" id="95_ha806"]
 [ext_resource type="PackedScene" uid="uid://chsa7sqergkst" path="res://scenes/presenceItem.tscn" id="95_v8aya"]
-[ext_resource type="Script" uid="uid://d0w3sg8gv8te3" path="res://Scripts/Drop_Victory_Conditions.gd" id="97_m7e32"]
 [ext_resource type="Texture2D" uid="uid://dqxtgiqmrs4l" path="res://img/checkbox_no.png" id="100_q6gd4"]
 [ext_resource type="Script" uid="uid://cemonjcjm6yvb" path="res://Scripts/checkBox3.gd" id="100_udsy2"]
 [ext_resource type="Texture2D" uid="uid://dc7neaswhddjw" path="res://img/Button.png" id="104_kmo78"]
 [ext_resource type="Script" uid="uid://bw1bclp67u0u8" path="res://Scripts/codeButton.gd" id="105_37hnv"]
 [ext_resource type="Script" uid="uid://c1no7e1etd7gr" path="res://Scripts/editNumber.gd" id="106_editn"]
 [ext_resource type="Theme" uid="uid://5ydesbuy8fmu" path="res://styles/browser_scrollbar.tres" id="106_scroll"]
+[ext_resource type="Script" uid="uid://dfkq1u13wawx5" path="res://Scripts/checkMenu.gd" id="107_cmenu"]
+[ext_resource type="Script" uid="uid://b3q5hgaombeqm" path="res://Scripts/codeField.gd" id="108_cfield"]
+[ext_resource type="StyleBox" uid="uid://cq4w8n2yk7sde" path="res://styles/SharingCodeStyle.tres" id="109_share"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_popup"]
 
@@ -381,7 +382,7 @@ spacing_space = 1
 [sub_resource type="FontVariation" id="FontVariation_37hnv"]
 variation_embolden = 0.1
 spacing_glyph = 1
-spacing_bottom = -6
+spacing_bottom = -5
 
 [node name="Control" type="Control" unique_id=1944486479]
 layout_mode = 3
@@ -1155,21 +1156,17 @@ text_overrun_behavior = 1
 layout_mode = 2
 theme_override_styles/separator = ExtResource("88_epvut")
 
-[node name="CheckCodeLabel" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer" unique_id=1484920042 groups=["CHECK_ELEMENTS"]]
+[node name="CheckCodeLabel" type="LineEdit" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer" unique_id=1484920042]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 1
-tooltip_text = "Click to copy the code"
-mouse_filter = 1
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = ExtResource("77_0e5ro")
-text = "sharing code"
-label_settings = ExtResource("20_vone5")
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-text_overrun_behavior = 1
-script = ExtResource("95_ha806")
+tooltip_text = "Code to check lobby settings"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_7cxyb")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("109_share")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_lujj2")
+placeholder_text = "sharing code"
+alignment = 1
 
 [node name="TopCheck" type="HBoxContainer" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer" unique_id=959211054]
 layout_mode = 2
@@ -1625,33 +1622,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 12
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Random Map"
-popup/item_1/id = 1
-popup/item_2/text = "Empire Wars"
-popup/item_2/id = 2
-popup/item_3/text = "Regicide"
-popup/item_3/id = 3
-popup/item_4/text = "King of the Hill"
-popup/item_4/id = 4
-popup/item_5/text = "Death Match"
-popup/item_5/id = 5
-popup/item_6/text = "Battle Royale"
-popup/item_6/id = 6
-popup/item_7/text = "Sudden Death"
-popup/item_7/id = 7
-popup/item_8/text = "Capture the Relic"
-popup/item_8/id = 8
-popup/item_9/text = "Defend the Wonder"
-popup/item_9/id = 9
-popup/item_10/text = "Wonder Race"
-popup/item_10/id = 10
-popup/item_11/text = "Scenario"
-popup/item_11/id = 11
+script = ExtResource("107_cmenu")
 
 [node name="Label" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/DarkerHeaders/LobbyHeaders" unique_id=1993970397]
 custom_minimum_size = Vector2(75, 0)
@@ -1707,25 +1679,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 8
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Tiny (2 p) [120]"
-popup/item_1/id = 1
-popup/item_2/text = "Small (3 p) [144]"
-popup/item_2/id = 2
-popup/item_3/text = "Medium (4 p) [168]"
-popup/item_3/id = 3
-popup/item_4/text = "Normal (6 p) [200]"
-popup/item_4/id = 4
-popup/item_5/text = "Large (8 p) [220]"
-popup/item_5/id = 5
-popup/item_6/text = "Huge [240]"
-popup/item_6/id = 6
-popup/item_7/text = "Ludicrous [480]"
-popup/item_7/id = 7
+script = ExtResource("107_cmenu")
 
 [node name="L_Size" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=1813817905]
 custom_minimum_size = Vector2(100, 21)
@@ -1748,23 +1703,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 7
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Easiest"
-popup/item_1/id = 1
-popup/item_2/text = "Standard"
-popup/item_2/id = 2
-popup/item_3/text = "Moderate"
-popup/item_3/id = 3
-popup/item_4/text = "Hard"
-popup/item_4/id = 4
-popup/item_5/text = "Hardest"
-popup/item_5/id = 5
-popup/item_6/text = "Extreme"
-popup/item_6/id = 6
+script = ExtResource("107_cmenu")
 
 [node name="L_AI" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=1938114911]
 custom_minimum_size = Vector2(100, 21)
@@ -1788,25 +1728,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 8
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Standard"
-popup/item_1/id = 1
-popup/item_2/text = "Low"
-popup/item_2/id = 2
-popup/item_3/text = "Medium"
-popup/item_3/id = 3
-popup/item_4/text = "High"
-popup/item_4/id = 4
-popup/item_5/text = "Ultra High"
-popup/item_5/id = 5
-popup/item_6/text = "Infinite"
-popup/item_6/id = 6
-popup/item_7/text = "Random"
-popup/item_7/id = 7
+script = ExtResource("107_cmenu")
 
 [node name="L_Res" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=1809157049]
 custom_minimum_size = Vector2(100, 21)
@@ -1830,37 +1753,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 14
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "25"
-popup/item_1/id = 1
-popup/item_2/text = "50"
-popup/item_2/id = 2
-popup/item_3/text = "75"
-popup/item_3/id = 3
-popup/item_4/text = "100"
-popup/item_4/id = 4
-popup/item_5/text = "125"
-popup/item_5/id = 5
-popup/item_6/text = "150"
-popup/item_6/id = 6
-popup/item_7/text = "175"
-popup/item_7/id = 7
-popup/item_8/text = "200"
-popup/item_8/id = 8
-popup/item_9/text = "225"
-popup/item_9/id = 9
-popup/item_10/text = "250"
-popup/item_10/id = 10
-popup/item_11/text = "300"
-popup/item_11/id = 11
-popup/item_12/text = "400"
-popup/item_12/id = 12
-popup/item_13/text = "500"
-popup/item_13/id = 13
+script = ExtResource("107_cmenu")
 
 [node name="L_Pop" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=1285159317]
 custom_minimum_size = Vector2(100, 21)
@@ -1884,19 +1778,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 5
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Slow"
-popup/item_1/id = 1
-popup/item_2/text = "Casual"
-popup/item_2/id = 2
-popup/item_3/text = "Normal"
-popup/item_3/id = 3
-popup/item_4/text = "Fast"
-popup/item_4/id = 4
+script = ExtResource("107_cmenu")
 
 [node name="L_Speed" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=745863722]
 custom_minimum_size = Vector2(100, 21)
@@ -1920,17 +1803,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 4
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Normal"
-popup/item_1/id = 1
-popup/item_2/text = "Explored"
-popup/item_2/id = 2
-popup/item_3/text = "All Visible"
-popup/item_3/id = 3
+script = ExtResource("107_cmenu")
 
 [node name="L_Reveal" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=1086659321]
 custom_minimum_size = Vector2(100, 21)
@@ -1954,23 +1828,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 7
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Standard"
-popup/item_1/id = 1
-popup/item_2/text = "Dark Age"
-popup/item_2/id = 2
-popup/item_3/text = "Feudal Age"
-popup/item_3/id = 3
-popup/item_4/text = "Castle Age"
-popup/item_4/id = 4
-popup/item_5/text = "Imperial Age"
-popup/item_5/id = 5
-popup/item_6/text = "Post-Imperial Age"
-popup/item_6/id = 6
+script = ExtResource("107_cmenu")
 
 [node name="L_StartIn" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=599668700]
 custom_minimum_size = Vector2(100, 21)
@@ -1994,21 +1853,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 6
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Standard"
-popup/item_1/id = 1
-popup/item_2/text = "Dark Age"
-popup/item_2/id = 2
-popup/item_3/text = "Feudal Age"
-popup/item_3/id = 3
-popup/item_4/text = "Castle Age"
-popup/item_4/id = 4
-popup/item_5/text = "Imperial Age"
-popup/item_5/id = 5
+script = ExtResource("107_cmenu")
 
 [node name="L_EndIn" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=2112741207]
 custom_minimum_size = Vector2(100, 21)
@@ -2032,37 +1878,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 14
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "[None]"
-popup/item_1/id = 1
-popup/item_2/text = "5 Minutes"
-popup/item_2/id = 2
-popup/item_3/text = "10 Minutes"
-popup/item_3/id = 3
-popup/item_4/text = "15 Minutes"
-popup/item_4/id = 4
-popup/item_5/text = "20 Minutes"
-popup/item_5/id = 5
-popup/item_6/text = "25 Minutes"
-popup/item_6/id = 6
-popup/item_7/text = "30 Minutes"
-popup/item_7/id = 7
-popup/item_8/text = "35 Minutes"
-popup/item_8/id = 8
-popup/item_9/text = "40 Minutes"
-popup/item_9/id = 9
-popup/item_10/text = "45 Minutes"
-popup/item_10/id = 10
-popup/item_11/text = "50 Minutes"
-popup/item_11/id = 11
-popup/item_12/text = "60 Minutes"
-popup/item_12/id = 12
-popup/item_13/text = "90 Minutes"
-popup/item_13/id = 13
+script = ExtResource("107_cmenu")
 
 [node name="L_Treaty" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=2099594285]
 custom_minimum_size = Vector2(100, 21)
@@ -2086,22 +1903,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 6
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Standard"
-popup/item_1/id = 1
-popup/item_2/text = "Conquest"
-popup/item_2/id = 2
-popup/item_3/text = "Time Limit"
-popup/item_3/id = 3
-popup/item_4/text = "Score"
-popup/item_4/id = 4
-popup/item_5/text = "Last Man Standing"
-popup/item_5/id = 5
-script = ExtResource("97_m7e32")
+script = ExtResource("107_cmenu")
 
 [node name="L_Victory" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer" unique_id=302955796]
 custom_minimum_size = Vector2(100, 21)
@@ -2246,15 +2049,20 @@ layout_mode = 2
 [node name="playerNode8" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list/PresencePlayersList" unique_id=1807086570 instance=ExtResource("95_v8aya")]
 layout_mode = 2
 
-[node name="F_CheckConditions" type="OptionButton" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list" unique_id=382169985 groups=["CHECK_ELEMENTS"]]
-unique_name_in_owner = true
-self_modulate = Color(1, 1, 1, 0.39215687)
+[node name="F_Conditions" type="OptionButton" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/LobbyCheck/Headers and list" unique_id=382169985 groups=["CHECK_ELEMENTS"]]
 custom_minimum_size = Vector2(0, 25)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_umjfb")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.2509804, 0.2509804, 0.2509804, 0.5019608)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_7cxyb")
+theme_override_font_sizes/font_size = 12
+alignment = 1
 clip_text = true
+fit_to_longest_item = false
+script = ExtResource("107_cmenu")
 
 [node name="HSeparator" type="HSeparator" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer" unique_id=207925021]
 layout_mode = 2
@@ -2804,17 +2612,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 4
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Unranked"
-popup/item_1/id = 1
-popup/item_2/text = "1v1 DM"
-popup/item_2/id = 2
-popup/item_3/text = "TG DM"
-popup/item_3/id = 3
+script = ExtResource("107_cmenu")
 
 [node name="L_Type" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/CheckLobbyFields" unique_id=1434794608]
 custom_minimum_size = Vector2(0, 25)
@@ -2838,15 +2637,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 3
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "Public"
-popup/item_1/id = 1
-popup/item_2/text = "Private"
-popup/item_2/id = 2
+script = ExtResource("107_cmenu")
 
 [node name="L_Visible" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/CheckLobbyFields" unique_id=982310498]
 custom_minimum_size = Vector2(0, 25)
@@ -2874,25 +2666,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 8
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "None"
-popup/item_1/id = 1
-popup/item_2/text = "1 min"
-popup/item_2/id = 2
-popup/item_3/text = "2 min"
-popup/item_3/id = 3
-popup/item_4/text = "3 min"
-popup/item_4/id = 4
-popup/item_5/text = "4 min"
-popup/item_5/id = 5
-popup/item_6/text = "5 min"
-popup/item_6/id = 6
-popup/item_7/text = "10 min"
-popup/item_7/id = 7
+script = ExtResource("107_cmenu")
 
 [node name="B_Spec" type="Button" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/CheckLobbyFields/PanelContainer" unique_id=423049095 groups=["CHECK_ELEMENTS"]]
 layout_mode = 2
@@ -2953,35 +2728,8 @@ theme_override_fonts/font = ExtResource("2_7cxyb")
 theme_override_font_sizes/font_size = 12
 alignment = 1
 clip_text = true
-selected = 0
 fit_to_longest_item = false
-item_count = 13
-popup/item_0/text = "-"
-popup/item_0/id = 0
-popup/item_1/text = "brazilsouth"
-popup/item_1/id = 1
-popup/item_2/text = "centralindia"
-popup/item_2/id = 2
-popup/item_3/text = "australiasoutheast"
-popup/item_3/id = 3
-popup/item_4/text = "ukwest"
-popup/item_4/id = 4
-popup/item_5/text = "southeastasia"
-popup/item_5/id = 5
-popup/item_6/text = "westus3"
-popup/item_6/id = 6
-popup/item_7/text = "westeurope"
-popup/item_7/id = 7
-popup/item_8/text = "southcentralus"
-popup/item_8/id = 8
-popup/item_9/text = "eastus"
-popup/item_9/id = 9
-popup/item_10/text = "koreacentral"
-popup/item_10/id = 10
-popup/item_11/text = "chilecentral"
-popup/item_11/id = 11
-popup/item_12/text = "LAN"
-popup/item_12/id = 12
+script = ExtResource("107_cmenu")
 
 [node name="L_Server" type="Label" parent="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/CheckLobbyFields" unique_id=186900878]
 custom_minimum_size = Vector2(0, 25)
@@ -3027,6 +2775,7 @@ clip_contents = true
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.78431374)
+theme_override_constants/line_spacing = 3
 theme_override_constants/shadow_outline_size = 3
 theme_override_fonts/font = SubResource("FontVariation_37hnv")
 theme_override_font_sizes/font_size = 17
@@ -3057,24 +2806,42 @@ label_settings = ExtResource("20_vone5")
 vertical_alignment = 1
 max_lines_visible = 1
 
-[node name="CodeField" type="LineEdit" parent="FloatingContainer" unique_id=399248848]
+[node name="CodeField" type="OptionButton" parent="FloatingContainer" unique_id=225007646]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(150, 25)
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 10
 size_flags_vertical = 0
-tooltip_text = "Code to check lobby settings"
-theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = ExtResource("6_uqrwo")
-theme_override_styles/focus = ExtResource("6_r0bsf")
-placeholder_text = "insert settings code"
-emoji_menu_enabled = false
-backspace_deletes_composite_character_enabled = true
-clear_button_enabled = true
-select_all_on_focus = true
+tooltip_text = "Saved settings"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.2509804, 0.2509804, 0.2509804, 0.5019608)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_7cxyb")
+theme_override_font_sizes/font_size = 12
+alignment = 1
+clip_text = true
+fit_to_longest_item = false
+allow_reselect = true
+script = ExtResource("108_cfield")
+
+[node name="SaveName" type="LineEdit" parent="FloatingContainer" unique_id=1482093658]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(150, 25)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.2509804, 0.2509804, 0.2509804, 0.5019608)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_7cxyb")
+theme_override_font_sizes/font_size = 12
+placeholder_text = "name"
+alignment = 1
 
 [node name="CodeButton" type="MenuButton" parent="FloatingContainer" unique_id=1273606463]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 size_flags_horizontal = 8
@@ -3091,11 +2858,19 @@ icon = ExtResource("104_kmo78")
 clip_text = true
 icon_alignment = 1
 expand_icon = true
-item_count = 2
+item_count = 5
 popup/item_0/text = "Reset"
 popup/item_0/id = 0
 popup/item_1/text = "Copy from opened Lobby"
 popup/item_1/id = 1
+popup/item_2/text = "Save as"
+popup/item_2/id = 2
+popup/item_3/text = "Delete saved"
+popup/item_3/id = 3
+popup/item_4/text = "Filter lobbies"
+popup/item_4/checkable = 1
+popup/item_4/checked = true
+popup/item_4/id = 4
 script = ExtResource("105_37hnv")
 
 [node name="offset2" type="Container" parent="FloatingContainer" unique_id=155711770]
@@ -3127,11 +2902,10 @@ size_flags_vertical = 4
 [connection signal="item_selected" from="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel/ListOfSettings/NumberOfTeamsSetts" to="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel/ListOfSettings" method="_on_desired_teams_item_selected"]
 [connection signal="item_selected" from="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel/ListOfSettings/BalanceAlgSetts" to="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel/ListOfSettings" method="_on_balance_type_item_selected"]
 [connection signal="value_changed" from="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel/ListOfSettings/ShortNamesSetts" to="MainContainer/Sections/TabsNode/Lobby/LobbyAndBalance/LeftRightSplit/LobbySettingsPanel/ListOfSettings" method="_on_short_names_setts_changed"]
-[connection signal="gui_input" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer/CheckCodeLabel" to="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer/CheckCodeLabel" method="_on_gui_input"]
-[connection signal="mouse_entered" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer/CheckCodeLabel" to="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer/CheckCodeLabel" method="_on_mouse_entered"]
-[connection signal="mouse_exited" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer/CheckCodeLabel" to="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer/CheckCodeLabel" method="_on_mouse_exited"]
+[connection signal="text_submitted" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/CheckTitlesContainer/CheckCodeLabel" to="MainContainer/Sections/TabsNode/Check" method="onCodeInserted"]
 [connection signal="gui_input" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsReal/RealSettingsContainer/F_Location" to="MainContainer/Sections/TabsNode/Check" method="onModOpenInput"]
-[connection signal="item_selected" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer/F_Victory" to="MainContainer/Sections/TabsNode/Check/VBoxContainer/TopCheck/SettingsCheck/CheckSettingsContainer/F_Victory" method="_on_item_selected"]
 [connection signal="gui_input" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/RealLobbyFields/F_Data" to="MainContainer/Sections/TabsNode/Check" method="onModOpenInput" flags=3]
 [connection signal="text_changed" from="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/CheckLobbyFields/F_Data" to="MainContainer/Sections/TabsNode/Check/VBoxContainer/BottomCheck/CheckLobbyFields/F_Data" method="_on_text_changed"]
-[connection signal="text_submitted" from="FloatingContainer/CodeField" to="MainContainer/Sections/TabsNode/Check" method="onCodeInserted"]
+[connection signal="item_selected" from="FloatingContainer/CodeField" to="FloatingContainer/CodeField" method="_on_item_selected"]
+[connection signal="editing_toggled" from="FloatingContainer/SaveName" to="FloatingContainer/CodeField" method="_on_save_name_editing_toggled"]
+[connection signal="text_submitted" from="FloatingContainer/SaveName" to="FloatingContainer/CodeField" method="_on_save_name_text_submitted"]

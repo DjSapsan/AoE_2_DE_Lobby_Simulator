@@ -43,7 +43,7 @@ func populateLobby():
 	if not lobby:
 		return
 
-	if lobby.loadingLevel > 2:
+	if lobby.loadingLevel > 1:
 		lobby.loadInternalDetails()
 
 	lobbyLabel.text = ">%s< " % lobby.title

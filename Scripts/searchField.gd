@@ -20,6 +20,12 @@ var hidePasswords := false:
 		browser.passwordHeader.text = "X" if value else ""
 		applyFilter()
 
+# made from the code of the check tab, null = show all
+var settingsFilter: RegEx:
+	set(value):
+		settingsFilter = value
+		applyFilter()
+
 # [header name, direction], the form in which the config keeps it
 var sorting: Array:
 	get:
@@ -36,10 +42,11 @@ func _on_search_field_text_changed(_new_text: String):
 
 # the password column is replaced by the time while spectating
 func filterLobby(lobby: LobbyClass) -> bool:
-	var passwordHidden := hidePasswords and lobby.password and not lobby.isOngoging
-	if lowerTextCache == "":
-		return not passwordHidden
-	return lobby.index.contains(lowerTextCache) and not passwordHidden
+	if hidePasswords and lobby.password and not lobby.isOngoging:
+		return false
+	if settingsFilter and not lobby.fits(settingsFilter):
+		return false
+	return lowerTextCache == "" or lobby.index.contains(lowerTextCache)
 
 func addArrowToTitle(label_text: String) -> String:
 	if sortDirection == SORT_NONE:

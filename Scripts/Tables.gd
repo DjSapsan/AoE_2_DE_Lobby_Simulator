@@ -198,22 +198,24 @@ const MAPS_TABLE: Dictionary = {
 	11024 : "Thames" ,
 	11025 : "Vulpine" ,
 	11026 : "ArabianDesert" ,
+	11367 : "Custom Map Pool" ,
 	}
 
 const GAME_TYPE_TABLE: Dictionary = {
 	0 : "Random Map" ,
-	1 : "Regicide" ,
-	2 : "Death Match" ,
-	3 : "Scenario" ,
-	6 : "King of the Hill" ,
-	7 : "Wonder Race" ,
-	8 : "Defend the Wonder" ,
-	9 : "Turbo Random Map" ,
-	10 : "Capture the Relic" ,
-	11 : "Sudden Death" ,
-	12 : "Battle Royale" ,
 	13 : "Empire Wars" ,
-	15 : "Co-Op Campaign" ,}
+	1 : "Regicide" ,
+	6 : "King of the Hill" ,
+	2 : "Death Match" ,
+	12 : "Battle Royale" ,
+	11 : "Sudden Death" ,
+	10 : "Capture the Relic" ,
+	8 : "Defend the Wonder" ,
+	7 : "Wonder Race" ,
+	3 : "Scenario" ,
+	15 : "Co-Op Campaign" ,
+	9 : "Turbo Random Map" ,
+}
 
 const CIVS_TABLE: Dictionary = {
 	-2 : "hidden",
@@ -289,81 +291,6 @@ const CIVS_TABLE: Dictionary = {
 	65538: "Mirror",
 	65539: "Full RNG",}
 
-const REVERSE_CIVS_TABLE = {
-	"hidden" : -2,
-	"unknown" : -1,
-	"Gaia" : 0,
-	"Britons" : 1,
-	"Franks" : 2,
-	"Goths" : 3,
-	"Teutons" : 4,
-	"Japanese" : 5,
-	"Chinese" : 6,
-	"Byzantines" : 7,
-	"Persians" : 8,
-	"Saracens" : 9,
-	"Turks" : 10,
-	"Vikings" : 11,
-	"Mongols" : 12,
-	"Celts" : 13,
-	"Spanish" : 14,
-	"Aztecs" : 15,
-	"Aztec"  : 15,
-	"Mayans" : 16,
-	"Huns" : 17,
-	"Koreans" : 18,
-	"Italians" : 19,
-	"Hindustanis" : 20,
-	"Incas" : 21,
-	"Magyars" : 22,
-	"Slavs" : 23,
-	"Portuguese" : 24,
-	"Ethiopians" : 25,
-	"Malians" : 26,
-	"Berbers" : 27,
-	"Khmer" : 28,
-	"Malay" : 29,
-	"Burmese" : 30,
-	"Vietnamese" : 31,
-	"Bulgarians" : 32,
-	"Tatars" : 33,
-	"Cumans" : 34,
-	"Lithuanians" : 35,
-	"Burgundians" : 36,
-	"Sicilians" : 37,
-	"Poles" : 38,
-	"Bohemians" : 39,
-	"Dravidians" : 40,
-	"Bengalis" : 41,
-	"Gurjaras" : 42,
-	"Romans" : 43,
-	"Armenians" : 44,
-	"Georgians" : 45,
-
-	"Achaemenids" : 46,
-	"Athenians" : 47,
-	"Spartans" : 48,
-
-	"Shu" : 49,
-	"Wu" : 50,
-	"Wei" : 51,
-	"Jurchens" : 52,
-	"Khitans" : 53,
-
-	"Macedonians" : 54,
-	"Thracians" : 55,
-	"Puru" : 56,
-	"Mapuche" : 58,
-	"Muisca" : 57,
-	"Tupi" : 59,
-	"Saxons" : 60,
-	"Varangians" : 61,
-	"Danes" : 62,
-
-	"Random" : 65537,
-	"Mirror" : 65538,
-	"Full RNG" : 65539};
-
 const MAP_SIZES_TABLE: Dictionary = {
 	120: "Tiny (2 p) [120]",
 	144: "Small (3 p) [144]",
@@ -371,16 +298,23 @@ const MAP_SIZES_TABLE: Dictionary = {
 	200: "Normal (6 p) [200]",
 	220: "Large (8 p) [220]",
 	240: "Huge [240]",
-	480: "Ludicrous [480]"
+	480: "Ludicrous [480]",
+	# in the game files but not offered in the game, uncomment when needed
+	#252: "Giant [252]",
+	#276: "Massive [276]",
+	#300: "Enormous [300]",
+	#320: "Colossal [320]",
+	#360: "Incredible [360]",
+	#400: "Monstrous [400]",
 }
 
 const LOBBY_AI_DIFFICULTY_TABLE: Dictionary = {
-	-1: "Extreme",
-	0: "Hardest",
-	1: "Hard",
-	2: "Moderate",
-	3: "Standard",
 	4: "Easiest",
+	3: "Standard",
+	2: "Moderate",
+	1: "Hard",
+	0: "Hardest",
+	-1: "Extreme",
 }
 
 const LOBBY_RESOURCES_TABLE: Dictionary = {
@@ -406,7 +340,7 @@ const LOBBY_MAP_REVEAL_TABLE: Dictionary = {
 	2: "All Visible",
 }
 
-const LOBBY_START_IN_TABLE: Dictionary = {
+const LOBBY_AGES_TABLE: Dictionary = {
 	0: "Standard",
 	2: "Dark Age",
 	3: "Feudal Age",
@@ -415,13 +349,77 @@ const LOBBY_START_IN_TABLE: Dictionary = {
 	6: "Post-Imperial Age",
 }
 
-const LOBBY_END_IN_TABLE: Dictionary = {
-	0: "Standard",
-	2: "Dark Age",
-	3: "Feudal Age",
-	4: "Castle Age",
-	5: "Imperial Age",
-	6: "Post-Imperial Age",
+const LOBBY_POPULATION_TABLE: Dictionary = {
+	25: "25",
+	50: "50",
+	75: "75",
+	100: "100",
+	125: "125",
+	150: "150",
+	175: "175",
+	200: "200",
+	225: "225",
+	250: "250",
+	300: "300",
+	400: "400",
+	500: "500",
+}
+
+const LOBBY_TREATY_TABLE: Dictionary = {
+	0: "[None]",
+	5: "5 Minutes",
+	10: "10 Minutes",
+	15: "15 Minutes",
+	20: "20 Minutes",
+	25: "25 Minutes",
+	30: "30 Minutes",
+	35: "35 Minutes",
+	40: "40 Minutes",
+	45: "45 Minutes",
+	50: "50 Minutes",
+	60: "60 Minutes",
+	90: "90 Minutes",
+}
+
+const LOBBY_RANKED_TABLE: Dictionary = {
+	0: "Unranked",
+	60: "1v1 DM",
+	61: "TG DM",
+}
+
+const LOBBY_VISIBLE_TABLE: Dictionary = {
+	1: "Public",
+	0: "Private",
+}
+
+const LOBBY_SPEC_DELAY_TABLE: Dictionary = {
+	0: "None",
+	60: "1 min",
+	120: "2 min",
+	180: "3 min",
+	240: "4 min",
+	300: "5 min",
+	600: "10 min",
+}
+
+const LOBBY_SERVER_TABLE: Dictionary = {
+	"brazilsouth": "brazilsouth",
+	"centralindia": "centralindia",
+	"australiasoutheast": "australiasoutheast",
+	"ukwest": "ukwest",
+	"southeastasia": "southeastasia",
+	"westus3": "westus3",
+	"westeurope": "westeurope",
+	"southcentralus": "southcentralus",
+	"eastus": "eastus",
+	"koreacentral": "koreacentral",
+	"chilecentral": "chilecentral",
+	"LAN": "LAN",
+}
+
+const OFF_ON_TABLE: Dictionary = {
+	0: "off",
+	1: "on",
 }
 
 const LOBBY_VICTORY_TABLE: Dictionary = {
@@ -432,196 +430,61 @@ const LOBBY_VICTORY_TABLE: Dictionary = {
 	11: "Last Man Standing",
 }
 
-const LOBBY_CONDITION_TIME_TABLE: Dictionary = {
-	15000: "1,500 years (2:00 hr)",
-	13000: "1,300 years (1:45 hr)",
-	11000: "1,100 years (1:30 hr)",
-	9000: "900 years (1:15 hr)",
-	7000: "700 years (60 min)",
-	5000: "500 years (40 min)",
-	3000: "300 years (25 min)"
+# victory:condition, the other victories have no conditions
+const LOBBY_CONDITIONS_TABLE: Dictionary = {
+	"Time Limit:15000": "1,500 years (2:00 hr)",
+	"Time Limit:13000": "1,300 years (1:45 hr)",
+	"Time Limit:11000": "1,100 years (1:30 hr)",
+	"Time Limit:9000": "900 years (1:15 hr)",
+	"Time Limit:7000": "700 years (60 min)",
+	"Time Limit:5000": "500 years (40 min)",
+	"Time Limit:3000": "300 years (25 min)",
+	"Score:14000": "14000",
+	"Score:13000": "13000",
+	"Score:12000": "12000",
+	"Score:11000": "11000",
+	"Score:10000": "10000",
+	"Score:9000": "9000",
+	"Score:8000": "8000",
 }
 
-const LobbyOptions_Mode: Array[String] = [
-	"-",
-	"Random Map",
-	"Empire Wars",
-	"Regicide",
-	"King of the Hill",
-	"Death Match",
-	"Battle Royale",
-	"Sudden Death",
-	"Capture the Relic",
-	"Defend the Wonder",
-	"Wonder Race",
-	"Scenario"
-]
+# Every checkable setting, in the order of the code. key: [node name, values, aoe2lobby field]
+# Keys and values are the game's own, only the keys from 200 on are ours: those settings are not in the game's options.
+# The tables are in the dropdown order and a value's position is its letter in the code,
+# so new values go last, otherwise the saved codes would change their meaning.
+# Known but not used: 64 = custom map or scenario, 75 = recorded game
+const SETTINGS: Dictionary = {
+	5: ["F_Mode", GAME_TYPE_TABLE, "mode"],
+	8: ["F_Size", MAP_SIZES_TABLE, "size"],
+	61: ["F_AI", LOBBY_AI_DIFFICULTY_TABLE, "ai_difficulty"],
+	37: ["F_Res", LOBBY_RESOURCES_TABLE, "resources"],
+	28: ["F_Pop", LOBBY_POPULATION_TABLE, "population"],
+	41: ["F_Speed", LOBBY_SPEED_TABLE, "speed"],
+	82: ["F_Reveal", LOBBY_MAP_REVEAL_TABLE, "reveal_map"],
+	0: ["F_StartIn", LOBBY_AGES_TABLE, "starting_age"],
+	4: ["F_EndIn", LOBBY_AGES_TABLE, "ending_age"],
+	57: ["F_Treaty", LOBBY_TREATY_TABLE, "treaty_length"],
+	81: ["F_Victory", LOBBY_VICTORY_TABLE, "victory"],
+	80: ["F_Conditions", LOBBY_CONDITIONS_TABLE, ""],
+	65: ["B_LockSpeed", OFF_ON_TABLE, "lock_speed"],
+	66: ["B_LockTeams", OFF_ON_TABLE, "lock_teams"],
+	1: ["B_Cheats", OFF_ON_TABLE, "cheats"],
+	87: ["B_Together", OFF_ON_TABLE, "team_together"],
+	79: ["B_Turbo", OFF_ON_TABLE, "turbo_mode"],
+	86: ["B_TeamPos", OFF_ON_TABLE, "team_positions"],
+	62: ["B_FullTech", OFF_ON_TABLE, "full_tech_tree"],
+	76: ["B_SharedExp", OFF_ON_TABLE, "shared_exploration"],
+	89: ["B_EW", OFF_ON_TABLE, "ew_mode"],
+	90: ["B_SD", OFF_ON_TABLE, "sudden_death_mode"],
+	91: ["B_Regicide", OFF_ON_TABLE, "regicide_mode"],
+	100: ["B_Antiquity", OFF_ON_TABLE, "antiquity_mode"],
+	93: ["F_Type", LOBBY_RANKED_TABLE, "ranked_dm"],
+	202: ["F_Visible", LOBBY_VISIBLE_TABLE, ""],
+	203: ["F_Delay", LOBBY_SPEC_DELAY_TABLE, ""],
+	204: ["B_Spec", OFF_ON_TABLE, "observable"],
+	85: ["B_HideCivs", OFF_ON_TABLE, "hide_civilizations"],
+	205: ["F_Server", LOBBY_SERVER_TABLE, "server"],
+}
 
-const LobbyOptions_MapSize: Array[String] = [
-	"-",
-	"Tiny (2 p) [120]",
-	"Small (3 p) [144]",
-	"Medium (4 p) [168]",
-	"Normal (6 p) [200]",
-	"Large (8 p) [220]",
-	"Huge [240]",
-	"Ludicrous [480]"
-]
-
-const LobbyOptions_AI: Array[String] = [
-	"-",
-	"Easiest",
-	"Standard",
-	"Moderate",
-	"Hard",
-	"Hardest",
-	"Extreme"
-]
-
-const LobbyOptions_Res: Array[String] = [
-	"-",
-	"Standard",
-	"Low",
-	"Medium",
-	"High",
-	"Ultra High",
-	"Infinite",
-	"Random"
-]
-
-const LobbyOptions_Pop: Array[String] = [
-	"-",
-	"25",
-	"50",
-	"75",
-	"100",
-	"125",
-	"150",
-	"175",
-	"200",
-	"225",
-	"250",
-	"300",
-	"400",
-	"500"
-]
-
-const LobbyOptions_Speed: Array[String] = [
-	"-",
-	"Slow",
-	"Casual",
-	"Normal",
-	"Fast"
-]
-
-const LobbyOptions_Reveal: Array[String] = [
-	"-",
-	"Normal",
-	"Explored",
-	"All Visible"
-]
-
-const LobbyOptions_StartIn: Array[String] = [
-	"-",
-	"Standard",
-	"Dark Age",
-	"Feudal Age",
-	"Castle Age",
-	"Imperial Age",
-	"Post-Imperial Age"
-]
-
-const LobbyOptions_EndIn: Array[String] = [
-	"-",
-	"Standard",
-	"Dark Age",
-	"Feudal Age",
-	"Castle Age",
-	"Imperial Age"
-]
-
-const LobbyOptions_Treaty: Array[String] = [
-	"-",
-	"[None]",
-	"5 Minutes",
-	"10 Minutes",
-	"15 Minutes",
-	"20 Minutes",
-	"25 Minutes",
-	"30 Minutes",
-	"35 Minutes",
-	"40 Minutes",
-	"45 Minutes",
-	"50 Minutes",
-	"60 Minutes",
-	"90 Minutes"
-]
-
-const LobbyOptions_Victory: Array[String] = [
-	"-",
-	"Standard",
-	"Conquest",
-	"Time Limit",
-	"Score",
-	"Last Man Standing"
-]
-
-const LobbyOptions_TimeLimit_Conditions: Array[String] = [
-	"1,500 years (2:00 hr)",
-	"1,300 years (1:45 hr)",
-	"1,100 years (1:30 hr)",
-	"900 years (1:15 hr)",
-	"700 years (60 min)",
-	"500 years (40 min)",
-	"300 years (25 min)"
-]
-
-const LobbyOptions_Score_Conditions: Array[String] = [
-	"14000",
-	"13000",
-	"12000",
-	"11000",
-	"10000",
-	"9000",
-	"8000"
-]
-
-const LobbyOptions_TypeRanked: Array[String] = [
-	"-",
-	"Unranked",
-	"1v1 DM",
-	"TG DM"
-]
-
-const LobbyOptions_VisibleLobby: Array[String] = [
-	"-",
-	"Public",
-	"Private"
-]
-
-const LobbyOptions_SpecDelay: Array[String] = [
-	"-",
-	"0 min",
-	"1 min",
-	"2 min",
-	"3 min",
-	"4 min",
-	"5 min",
-	"10 min"
-]
-
-const LobbyOptions_Server: Array[String] = [
-	"-",
-	"brazilsouth",
-	"centralindia",
-	"australiasoutheast",
-	"ukwest",
-	"southeastasia",
-	"westus3",
-	"westeurope",
-	"southcentralus",
-	"eastus",
-	"koreacentral",
-	"chilecentral",
-	"LAN"
-]
+# The game hides these for scenarios, they are greyed out and left out of the code
+const SCENARIO_HIDDEN: Array[int] = [8, 87, 86, 89, 90, 91, 81, 80]

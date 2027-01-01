@@ -74,7 +74,7 @@ func SPECS_refresh(source: Dictionary):
 		id = int(key)
 		lobby = SPECS.get(id)
 		if lobby:
-			if lobby.loadingLevel < 4:
+			if lobby.loadingLevel < 3:
 				lobby.sourceCache = source[key]	# the next loading levels take the newest data
 			continue
 		lobby = LOBBIES_find(id)

@@ -40,7 +40,7 @@ func requestSpecs():
 		status.changeStatus("Loading ongoing matches...")
 
 func publishSpecs():
-	LobbyClass.specSchema = specFeed.schema
+	LobbyClass.setSpecSchema(specFeed.schema)
 	Storage.SPECS_refresh(specFeed.matches)
 	browser.refreshItems()
 	if Global.ACTIVE_BROWSER_ID == 1:
